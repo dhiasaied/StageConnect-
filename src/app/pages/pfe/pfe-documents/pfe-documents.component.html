@@ -1,0 +1,174 @@
+<div class="pfe-documents-container" *ngIf="project">
+  <!-- Header -->
+  <div class="documents-header">
+    <button class="btn btn-outline-secondary" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="toggleUploadForm()">
+        <i class="fas fa-upload"></i> Ajouter un Document
+      </button>
+    </div>
+  </div>
+
+  <!-- Project Info -->
+  <div class="project-info">
+    <h2>{{ project.title }}</h2>
+    <p class="project-subtitle">Gestion des Documents</p>
+  </div>
+
+  <!-- Upload Form -->
+  <div class="upload-section" *ngIf="showUploadForm">
+    <div class="upload-form">
+      <h3>Ajouter un nouveau document</h3>
+      <div class="form-group">
+        <label for="fileInput">Sélectionner un fichier</label>
+        <input 
+          type="file" 
+          id="fileInput" 
+          class="form-control" 
+          (change)="onFileSelected($event)"
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar"
+        >
+        <small class="form-text text-muted">
+          Formats acceptés: PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, ZIP, RAR (Max: 50MB)
+        </small>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" (click)="toggleUploadForm()">Annuler</button>
+        <button 
+          class="btn btn-primary" 
+          (click)="uploadDocument()"
+          [disabled]="!selectedFile"
+        >
+          <i class="fas fa-upload"></i> Uploader
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Documents List -->
+  <div class="documents-section">
+    <div class="section-header">
+      <h3>Documents du Projet ({{ documents.length }})</h3>
+      <div class="filters">
+        <select class="form-select" aria-label="Filtrer par statut">
+          <option value="">Tous les statuts</option>
+          <option value="pending">En attente</option>
+          <option value="approved">Approuvé</option>
+          <option value="rejected">Rejeté</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="documents-list" *ngIf="documents.length > 0">
+      <div class="document-card" *ngFor="let document of documents">
+        <div class="document-info">
+          <div class="document-icon">
+            <i class="fas fa-file-pdf" *ngIf="document.type === 'PDF'"></i>
+            <i class="fas fa-file-word" *ngIf="document.type === 'DOCX' || document.type === 'DOC'"></i>
+            <i class="fas fa-file-powerpoint" *ngIf="document.type === 'PPTX' || document.type === 'PPT'"></i>
+            <i class="fas fa-file-excel" *ngIf="document.type === 'XLSX' || document.type === 'XLS'"></i>
+            <i class="fas fa-file-archive" *ngIf="document.type === 'ZIP' || document.type === 'RAR'"></i>
+            <i class="fas fa-file" *ngIf="!['PDF', 'DOCX', 'DOC', 'PPTX', 'PPT', 'XLSX', 'XLS', 'ZIP', 'RAR'].includes(document.type)"></i>
+          </div>
+          <div class="document-details">
+            <h4>{{ document.name }}</h4>
+            <p class="document-meta">
+              <span class="file-type">{{ document.type }}</span>
+              <span class="file-size">{{ document.size }}</span>
+              <span class="upload-date">{{ document.uploadDate | date:'dd/MM/yyyy' }}</span>
+            </p>
+            <p class="document-description" *ngIf="document.description">
+              {{ document.description }}
+            </p>
+          </div>
+        </div>
+        
+        <div class="document-status">
+          <span 
+            class="status-badge" 
+            [style.background-color]="getStatusColor(document.status)"
+          >
+            {{ getStatusText(document.status) }}
+          </span>
+        </div>
+
+        <div class="document-actions">
+          <button 
+            class="btn btn-sm btn-outline-primary" 
+            (click)="downloadDocument(document)"
+            title="Télécharger"
+          >
+            <i class="fas fa-download"></i>
+          </button>
+          <button 
+            class="btn btn-sm btn-outline-danger" 
+            (click)="deleteDocument(document)"
+            title="Supprimer"
+          >
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-documents" *ngIf="documents.length === 0">
+      <i class="fas fa-folder-open"></i>
+      <h4>Aucun document</h4>
+      <p>Commencez par ajouter votre premier document.</p>
+      <button class="btn btn-primary" (click)="toggleUploadForm()">
+        <i class="fas fa-plus"></i> Ajouter un Document
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="statistics-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-file-alt"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ documents.length }}</h4>
+          <p>Total Documents</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon approved">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ getApprovedCount() }}</h4>
+          <p>Approuvés</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon pending">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ getPendingCount() }}</h4>
+          <p>En Attente</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon rejected">
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ getRejectedCount() }}</h4>
+          <p>Rejetés</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-container" *ngIf="!project">
+  <div class="spinner-border" role="status">
+    <span class="visually-hidden">Chargement...</span>
+  </div>
+  <p>Chargement des documents...</p>
+</div> 

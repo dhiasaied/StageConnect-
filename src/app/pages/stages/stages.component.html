@@ -1,0 +1,97 @@
+<div class="stages-container">
+  <div class="stages-header">
+    <h1>{{title}}</h1>
+    <p class="stages-description">{{description}}</p>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="showSuccessMessage" class="success-message">
+    <div class="success-content">
+      <i class="fas fa-check-circle"></i>
+      <span>{{successMessage}}</span>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des stages...</p>
+  </div>
+
+  <div *ngIf="error" class="error-state">
+    <p>{{error}}</p>
+    <button (click)="loadStages()" class="btn btn-primary">Réessayer</button>
+  </div>
+
+  <div class="filters-container">
+    <div class="filters">
+      <div class="filter-group">
+        <label for="country">Pays:</label>
+        <input type="text" id="country" [(ngModel)]="filter.country" (input)="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label for="domain">Domaine:</label>
+        <input type="text" id="domain" [(ngModel)]="filter.domain" (input)="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label for="duration">Durée (mois):</label>
+        <select id="duration" [(ngModel)]="filter.duration" (change)="applyFilters()">
+          <option value="0">Tous</option>
+          <option value="3">3 mois</option>
+          <option value="6">6 mois</option>
+          <option value="9">9 mois</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <button class="btn btn-secondary" (click)="clearFilters()" title="Réinitialiser les filtres">
+          <i class="fas fa-times-circle"></i> Réinitialiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stages-content" *ngIf="!loading && !error">
+    <div class="stages-list">
+      <div *ngFor="let stage of filteredStages" class="stage-card">
+        <h3>{{stage.title}}</h3>
+        <p><strong>Entreprise:</strong> {{stage.company}}</p>
+        <p><strong>Localisation:</strong> {{stage.location}}, {{stage.country}}</p>
+        <p><strong>Domaine:</strong> {{stage.domain}}</p>
+        <p><strong>Durée:</strong> {{stage.duration}} mois</p>
+        <p class="stage-description">{{stage.description}}</p>
+        
+        <!-- Application Status -->
+        <div *ngIf="stage.applied" class="application-status">
+          <div class="status-badge applied">
+            <i class="fas fa-check-circle"></i>
+            Candidature envoyée
+          </div>
+          <p class="application-date" *ngIf="stage.appliedDate">
+            <small>Envoyée le {{stage.appliedDate | date:'dd/MM/yyyy à HH:mm'}}</small>
+          </p>
+        </div>
+        
+        <div class="stage-actions">
+          <button 
+            *ngIf="!stage.applied"
+            (click)="applyForStage(stage)" 
+            class="btn btn-primary"
+            [disabled]="stage.applied">
+            <i class="fas fa-paper-plane"></i>
+            Postuler
+          </button>
+          <button 
+            *ngIf="stage.applied"
+            class="btn btn-secondary"
+            disabled>
+            <i class="fas fa-check"></i>
+            Candidature envoyée
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="map-container">
+    <h3>Localisation des stages</h3>
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12837.048676856151!2d10.768237657907498!3d36.45122005757505!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x130298133d9368ef%3A0x72b70addba56e0eb!2sPlage%20Beni%20khiar!5e0!3m2!1sfr!2stn!4v1751254308394!5m2!1sfr!2stn" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</div>

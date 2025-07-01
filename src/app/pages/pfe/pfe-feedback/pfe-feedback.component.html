@@ -1,0 +1,217 @@
+<div class="pfe-feedback-container" *ngIf="project">
+  <!-- Header -->
+  <div class="feedback-header">
+    <button class="btn btn-outline-secondary" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="toggleAddForm()">
+        <i class="fas fa-plus"></i> Ajouter un Feedback
+      </button>
+    </div>
+  </div>
+
+  <!-- Project Info -->
+  <div class="project-info">
+    <h2>{{ project.title }}</h2>
+    <p class="project-subtitle">Gestion des Feedbacks</p>
+  </div>
+
+  <!-- Add Feedback Form -->
+  <div class="add-feedback-section" *ngIf="showAddForm">
+    <div class="feedback-form">
+      <h3>Ajouter un nouveau feedback</h3>
+      <div class="form-group">
+        <label for="feedbackContent">Commentaire</label>
+        <textarea 
+          id="feedbackContent"
+          class="form-control" 
+          rows="4"
+          [(ngModel)]="newFeedback.content"
+          placeholder="Entrez votre feedback..."
+        ></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="feedbackCategory">Catégorie</label>
+          <select 
+            id="feedbackCategory"
+            class="form-select" 
+            [(ngModel)]="newFeedback.category"
+          >
+            <option value="general">Général</option>
+            <option value="technical">Technique</option>
+            <option value="content">Contenu</option>
+            <option value="presentation">Présentation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Note</label>
+          <div class="rating-input">
+            <div class="stars">
+              <i 
+                *ngFor="let star of getRatingStars(newFeedback.rating); let i = index"
+                [class]="star"
+                (click)="newFeedback.rating = i + 1"
+                class="star-icon"
+              ></i>
+            </div>
+            <span class="rating-value">{{ newFeedback.rating }}/5</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" (click)="toggleAddForm()">Annuler</button>
+        <button 
+          class="btn btn-primary" 
+          (click)="addFeedback()"
+          [disabled]="!newFeedback.content.trim()"
+        >
+          <i class="fas fa-paper-plane"></i> Envoyer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="statistics-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-comments"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ feedbacks.length }}</h4>
+          <p>Total Feedbacks</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-star"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ getAverageRating() }}</h4>
+          <p>Note Moyenne</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon resolved">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ getResolvedCount() }}</h4>
+          <p>Résolus</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon pending">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+          <h4>{{ getPendingCount() }}</h4>
+          <p>En Attente</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedbacks List -->
+  <div class="feedbacks-section">
+    <div class="section-header">
+      <h3>Feedbacks du Projet ({{ feedbacks.length }})</h3>
+      <div class="filters">
+        <select class="form-select" aria-label="Filtrer par statut">
+          <option value="">Tous les statuts</option>
+          <option value="pending">En attente</option>
+          <option value="in_progress">En cours</option>
+          <option value="resolved">Résolu</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="feedbacks-list" *ngIf="feedbacks.length > 0">
+      <div class="feedback-card" *ngFor="let feedback of feedbacks">
+        <div class="feedback-header">
+          <div class="author-info">
+            <div class="author-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="author-details">
+              <h4>{{ feedback.author }}</h4>
+              <span class="author-role">{{ getAuthorRoleText(feedback.authorRole) }}</span>
+            </div>
+          </div>
+          <div class="feedback-meta">
+            <span class="feedback-date">{{ feedback.date | date:'dd/MM/yyyy' }}</span>
+            <div class="rating-display">
+              <i 
+                *ngFor="let star of getRatingStars(feedback.rating)"
+                [class]="star"
+                class="star-icon"
+              ></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-content">
+          <div class="category-badge" [style.background-color]="getCategoryColor(feedback.category)">
+            {{ getCategoryText(feedback.category) }}
+          </div>
+          <p>{{ feedback.content }}</p>
+        </div>
+
+        <div class="feedback-footer">
+          <div class="status-section">
+            <span 
+              class="status-badge" 
+              [style.background-color]="getStatusColor(feedback.status)"
+            >
+              {{ getStatusText(feedback.status) }}
+            </span>
+            <div class="status-actions" *ngIf="feedback.status !== 'resolved'">
+              <button 
+                class="btn btn-sm btn-outline-success"
+                (click)="updateFeedbackStatus(feedback, 'resolved')"
+                title="Marquer comme résolu"
+              >
+                <i class="fas fa-check"></i>
+              </button>
+              <button 
+                class="btn btn-sm btn-outline-warning"
+                (click)="updateFeedbackStatus(feedback, 'in_progress')"
+                title="Marquer en cours"
+              >
+                <i class="fas fa-clock"></i>
+              </button>
+            </div>
+          </div>
+          <div class="feedback-actions">
+            <button 
+              class="btn btn-sm btn-outline-danger"
+              (click)="deleteFeedback(feedback)"
+              title="Supprimer"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-feedbacks" *ngIf="feedbacks.length === 0">
+      <i class="fas fa-comments"></i>
+      <h4>Aucun feedback</h4>
+      <p>Commencez par ajouter votre premier feedback.</p>
+      <button class="btn btn-primary" (click)="toggleAddForm()">
+        <i class="fas fa-plus"></i> Ajouter un Feedback
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="loading-container" *ngIf="!project">
+  <div class="spinner-border" role="status">
+    <span class="visually-hidden">Chargement...</span>
+  </div>
+  <p>Chargement des feedbacks...</p>
+</div> 

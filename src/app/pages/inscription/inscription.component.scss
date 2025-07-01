@@ -1,0 +1,92 @@
+.auth-container {
+  max-width: 400px;
+  margin: 48px auto;
+  padding: 32px 28px 24px 28px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px 0 rgba(102, 126, 234, 0.25), 0 1.5px 0 #667eea;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1.5px solid #e6e8f0;
+  transform: perspective(900px) rotateY(-4deg) scale(1.01);
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.auth-container:hover {
+  box-shadow: 0 16px 48px 0 rgba(102, 126, 234, 0.35), 0 3px 0 #667eea;
+  transform: perspective(900px) rotateY(0deg) scale(1.03);
+}
+
+.auth-container h2 {
+  color: #667eea;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.input-group {
+  width: 100%;
+  margin-bottom: 1.2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group label {
+  font-size: 1rem;
+  color: #667eea;
+  margin-bottom: 0.4rem;
+  font-weight: 500;
+}
+
+.input-group input {
+  padding: 0.7rem 1rem;
+  border: 1.5px solid #667eea;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.input-group input:focus {
+  border: 2px solid #667eea;
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 0.8rem 0;
+  background: #667eea;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: background 0.2s;
+}
+
+button[type="submit"]:hover {
+  background: #5563c1;
+}
+
+.auth-links {
+  margin-top: 1.2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.98rem;
+}
+
+.auth-links a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+  transition: text-decoration 0.2s;
+}
+
+.auth-links a:hover {
+  text-decoration: underline;
+}

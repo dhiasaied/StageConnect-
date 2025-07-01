@@ -1,0 +1,86 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-notifications',
+  templateUrl: './notifications.component.html',
+  styleUrls: ['./notifications.component.scss']
+})
+export class NotificationsComponent {
+  notifications = [
+    {
+      title: 'Welcome!',
+      message: 'Thank you for joining our platform. Stay tuned for updates.',
+      date: '2024-06-10 09:00'
+    },
+    {
+      title: 'Profile Updated',
+      message: 'Your profile information was successfully updated.',
+      date: '2024-06-09 16:30'
+    },
+    {
+      title: 'New Message',
+      message: 'You have received a new message from the admin.',
+      date: '2024-06-08 14:15'
+    }
+  ];
+
+  // Add your notifications logic here
+
+  /**
+   * Handle notification click
+   */
+  onNotificationClick(notification: any): void {
+    console.log('Notification clicked:', notification);
+    // Add your notification click logic here
+  }
+
+  /**
+   * Get notification type for display
+   */
+  getNotificationType(notification: any): string {
+    // Simple logic to determine notification type based on title
+    if (notification.title.toLowerCase().includes('welcome')) {
+      return 'Welcome';
+    } else if (notification.title.toLowerCase().includes('profile')) {
+      return 'Profile';
+    } else if (notification.title.toLowerCase().includes('message')) {
+      return 'Message';
+    }
+    return 'General';
+  }
+
+  /**
+   * Get CSS class for notification type
+   */
+  getNotificationTypeClass(notification: any): string {
+    const type = this.getNotificationType(notification);
+    switch (type.toLowerCase()) {
+      case 'welcome':
+        return 'type-welcome';
+      case 'profile':
+        return 'type-profile';
+      case 'message':
+        return 'type-message';
+      default:
+        return 'type-general';
+    }
+  }
+
+  /**
+   * Format date for display
+   */
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) {
+      return 'Just now';
+    } else if (diffInHours < 24) {
+      return `${diffInHours}h ago`;
+    } else {
+      const diffInDays = Math.floor(diffInHours / 24);
+      return `${diffInDays}d ago`;
+    }
+  }
+}

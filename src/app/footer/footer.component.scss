@@ -1,0 +1,384 @@
+// Variables
+$primary-color: #1e40af;
+$primary-light: #3b82f6;
+$primary-dark: #1e3a8a;
+$primary-darker: #1e293b;
+$white: #ffffff;
+$gray-50: #f8fafc;
+$gray-100: #f1f5f9;
+$gray-200: #e2e8f0;
+$gray-300: #cbd5e1;
+$gray-400: #94a3b8;
+$gray-500: #64748b;
+$gray-600: #475569;
+$gray-700: #334155;
+$gray-800: #1e293b;
+$gray-900: #0f172a;
+
+// Shadows
+$shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+$shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+$shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+$shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin transition($property: all, $duration: 0.3s, $timing: ease) {
+  transition: $property $duration $timing;
+}
+
+@mixin hover-glow($color: $primary-color) {
+  box-shadow: 0 0 20px rgba($color, 0.3);
+  transform: translateY(-2px);
+}
+
+@mixin gradient-bg($start: $primary-color, $end: $primary-dark) {
+  background: linear-gradient(135deg, $start 0%, $end 100%);
+}
+
+// Footer Styles
+.footer {
+  background: linear-gradient(135deg, $primary-color 0%, $primary-dark 50%, $primary-darker 100%);
+  color: $gray-200;
+  position: relative;
+  overflow: hidden;
+  margin-top: auto;
+  
+  // Effet de particules en arrière-plan
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      radial-gradient(circle at 25% 25%, rgba(30, 64, 175, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(30, 64, 175, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  // Ligne décorative en haut
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    @include gradient-bg($primary-color, $primary-light);
+    box-shadow: 0 0 10px rgba($primary-color, 0.5);
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -15px;
+    
+    &.mt-4 {
+      margin-top: 2.5rem !important;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  .col-md-3 {
+    flex: 0 0 25%;
+    max-width: 25%;
+    padding: 0 15px;
+    margin-bottom: 2rem;
+    
+    @media (max-width: 768px) {
+      flex: 0 0 50%;
+      max-width: 50%;
+    }
+    
+    @media (max-width: 576px) {
+      flex: 0 0 100%;
+      max-width: 100%;
+      text-align: center;
+    }
+  }
+
+  .col-12 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  // Brand Section
+  h3 {
+    color: $white;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(45deg, $white, $primary-light);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 50px;
+      height: 3px;
+      @include gradient-bg($primary-color, $primary-light);
+      border-radius: 2px;
+    }
+  }
+
+  h4 {
+    color: $white;
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 30px;
+      height: 2px;
+      background: $primary-color;
+      border-radius: 1px;
+    }
+  }
+
+  p {
+    color: $gray-300;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  // Links
+  .list-unstyled {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      margin-bottom: 0.75rem;
+      
+      a {
+        color: $gray-300;
+        text-decoration: none;
+        font-size: 0.875rem;
+        position: relative;
+        @include transition();
+        
+        &::before {
+          content: '';
+          position: absolute;
+          bottom: -2px;
+          left: 0;
+          width: 0;
+          height: 2px;
+          background: $primary-color;
+          @include transition(width, 0.3s, ease);
+        }
+        
+        &:hover {
+          color: $primary-light;
+          transform: translateX(5px);
+          
+          &::before {
+            width: 100%;
+          }
+        }
+      }
+    }
+  }
+
+  // Social Links
+  .social-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    
+    @media (max-width: 576px) {
+      justify-content: center;
+    }
+  }
+
+  .social-icon {
+    @include flex-center;
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: $gray-300;
+    text-decoration: none;
+    font-size: 1.125rem;
+    @include transition();
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      @include gradient-bg($primary-color, $primary-light);
+      opacity: 0;
+      @include transition(opacity, 0.3s, ease);
+    }
+    
+    i {
+      position: relative;
+      z-index: 1;
+      @include transition(transform, 0.3s, ease);
+    }
+    
+    &:hover {
+      color: $white;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba($primary-color, 0.4);
+      border-color: $primary-color;
+      
+      &::before {
+        opacity: 1;
+      }
+      
+      i {
+        transform: scale(1.2);
+      }
+    }
+    
+    // Couleurs spécifiques pour chaque réseau social
+    &:nth-child(1):hover { // Facebook
+      box-shadow: 0 8px 25px rgba(59, 89, 152, 0.4);
+    }
+    
+    &:nth-child(2):hover { // Twitter
+      box-shadow: 0 8px 25px rgba(29, 161, 242, 0.4);
+    }
+    
+    &:nth-child(3):hover { // LinkedIn
+      box-shadow: 0 8px 25px rgba(0, 119, 181, 0.4);
+    }
+    
+    &:nth-child(4):hover { // Instagram
+      box-shadow: 0 8px 25px rgba(225, 48, 108, 0.4);
+    }
+  }
+
+  // Copyright Section
+  .text-center {
+    text-align: center;
+    
+    p {
+      color: $gray-400;
+      font-size: 0.875rem;
+      margin: 0;
+      opacity: 0.8;
+    }
+  }
+
+  // Responsive Design
+  @media (max-width: 992px) {
+    .col-md-3 {
+      flex: 0 0 50%;
+      max-width: 50%;
+      margin-bottom: 2.5rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 2.5rem 1rem 1rem;
+    }
+    
+    h3 {
+      font-size: 1.5rem;
+    }
+    
+    h4 {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .col-md-3 {
+      flex: 0 0 100%;
+      max-width: 100%;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    h3::after,
+    h4::after {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    
+    .social-links {
+      justify-content: center;
+    }
+  }
+}
+
+// Animation d'entrée
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.footer {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+// Accessibility
+.social-icon:focus,
+.list-unstyled a:focus {
+  outline: 2px solid $primary-color;
+  outline-offset: 2px;
+}
+
+// Print styles
+@media print {
+  .footer {
+    background: $white !important;
+    color: $gray-800 !important;
+    
+    .social-links {
+      display: none;
+    }
+  }
+}
+
+// Dark mode enhancements
+@media (prefers-color-scheme: dark) {
+  .footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+}

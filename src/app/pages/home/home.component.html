@@ -1,0 +1,100 @@
+<div class="home-container">
+  <!-- Welcome Section -->
+  <div class="welcome-section">
+    <div class="welcome-content">
+      <div class="welcome-message">
+        <h2>Bienvenue sur StageConnect+</h2>
+        <p class="user-greeting">Bonjour {{userName}},</p>
+        <p class="welcome-text">Votre plateforme dédiée à la gestion de vos projets académiques et à votre développement professionnel.</p>
+      </div>
+      <div class="welcome-illustration">
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Section -->
+  <div class="statistics-section">
+    <div class="section-title">
+      <h2><i class="fas fa-chart-line"></i> Mes Statistiques</h2>
+      <p>Suivez vos progrès en temps réel</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <i class="fas fa-project-diagram"></i>
+        <h3>Projets Actifs</h3>
+        <div class="stat-value">{{activeProjects}}</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-paper-plane"></i>
+        <h3>Candidatures</h3>
+        <div class="stat-value">{{applications}}</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-passport"></i>
+        <h3>Visas</h3>
+        <div class="stat-value">{{visas}}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="features-section">
+    <div class="section-title">
+      <h2><i class="fas fa-tasks"></i> Mes Outils</h2>
+      <p>Accédez en un clic à tous vos outils essentiels</p>
+    </div>
+
+    <div class="features-grid">
+      <!-- Project Management -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-folder"></i>
+        </div>
+        <h3>Mon PFE / Stage</h3>
+        <p>Suivez l'avancement de vos projets, téléchargez des documents et recevez des feedbacks.</p>
+        <button class="feature-btn" routerLink="/mes-projets">Accéder</button>
+      </div>
+
+      <!-- Presentation Generator -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-film"></i>
+        </div>
+        <h3>Modèles PowerPoint </h3>
+        <p>Créez automatiquement des présentations professionnelles pour votre soutenance.</p>
+        <button class="feature-btn" routerLink="/generate-presentation">Créer</button>
+      </div>
+
+      <!-- International Stages -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-globe"></i>
+        </div>
+        <h3>Recherche de Stages</h3>
+        <p>Explorez des opportunités à l'international avec des filtres avancés.</p>
+        <button class="feature-btn" routerLink="/stages">Explorer</button>
+      </div>
+
+      <!-- Visa Guide -->
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-map"></i>
+        </div>
+        <h3>Guide des Visas</h3>
+        <p>Consultez les exigences de visa par pays et comparez les documents requis.</p>
+        <button class="feature-btn" routerLink="/Visa">Consulter</button>
+      </div>
+    </div>
+  </div>
+
+ 
+ <!-- CTA Section for User Home Page -->
+<div class="cta-section">
+  <div class="cta-content">
+    <h2>Bienvenue sur votre espace personnel !</h2>
+    <p>Découvrez vos formations, suivez vos progrès et explorez de nouvelles opportunités éducatives.</p>
+    <button class="cta-btn" routerLink="/explore">Explorer les Cours</button>
+  </div>
+</div>
+
+</div>

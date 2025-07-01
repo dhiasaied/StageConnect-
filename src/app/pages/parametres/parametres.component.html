@@ -1,0 +1,386 @@
+<div class="settings-container">
+  <!-- Header -->
+  <div class="settings-header">
+    <h1>Paramètres</h1>
+    <p>Gérez vos préférences et votre profil</p>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="showSuccessMessage" class="success-message">
+    <div class="success-content">
+      <i class="fas fa-check-circle"></i>
+      <span>{{successMessage}}</span>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="settings-nav">
+    <button 
+      [class.active]="activeTab === 'profile'"
+      (click)="setActiveTab('profile')"
+      class="nav-tab">
+      <i class="fas fa-user"></i>
+      Profil
+    </button>
+    <button 
+      [class.active]="activeTab === 'notifications'"
+      (click)="setActiveTab('notifications')"
+      class="nav-tab">
+      <i class="fas fa-bell"></i>
+      Notifications
+    </button>
+    <button 
+      [class.active]="activeTab === 'privacy'"
+      (click)="setActiveTab('privacy')"
+      class="nav-tab">
+      <i class="fas fa-shield-alt"></i>
+      Confidentialité
+    </button>
+    <button 
+      [class.active]="activeTab === 'preferences'"
+      (click)="setActiveTab('preferences')"
+      class="nav-tab">
+      <i class="fas fa-cog"></i>
+      Préférences
+    </button>
+    <button 
+      [class.active]="activeTab === 'security'"
+      (click)="setActiveTab('security')"
+      class="nav-tab">
+      <i class="fas fa-lock"></i>
+      Sécurité
+    </button>
+  </div>
+
+  <!-- Settings Content -->
+  <div class="settings-content">
+    
+    <!-- Profile Tab -->
+    <div *ngIf="activeTab === 'profile'" class="settings-section">
+      <div class="section-header">
+        <h2>Informations du Profil</h2>
+        <p>Gérez vos informations personnelles et académiques</p>
+      </div>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="firstName">Prénom *</label>
+          <input type="text" id="firstName" [(ngModel)]="settings.firstName" placeholder="Votre prénom">
+        </div>
+        
+        <div class="form-group">
+          <label for="lastName">Nom *</label>
+          <input type="text" id="lastName" [(ngModel)]="settings.lastName" placeholder="Votre nom">
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input type="email" id="email" [(ngModel)]="settings.email" placeholder="votre.email@exemple.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="phone">Téléphone</label>
+          <input type="tel" id="phone" [(ngModel)]="settings.phone" placeholder="+33 6 12 34 56 78">
+        </div>
+        
+        <div class="form-group">
+          <label for="studentId">Numéro étudiant</label>
+          <input type="text" id="studentId" [(ngModel)]="settings.studentId" placeholder="12345678">
+        </div>
+        
+        <div class="form-group">
+          <label for="university">Université</label>
+          <input type="text" id="university" [(ngModel)]="settings.university" placeholder="Votre université">
+        </div>
+        
+        <div class="form-group">
+          <label for="fieldOfStudy">Domaine d'études</label>
+          <input type="text" id="fieldOfStudy" [(ngModel)]="settings.fieldOfStudy" placeholder="Informatique, Marketing, etc.">
+        </div>
+        
+        <div class="form-group">
+          <label for="graduationYear">Année de diplôme</label>
+          <select id="graduationYear" [(ngModel)]="settings.graduationYear" title="Sélectionner l'année de diplôme">
+            <option *ngFor="let year of [2024, 2025, 2026, 2027, 2028]" [value]="year">{{year}}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications Tab -->
+    <div *ngIf="activeTab === 'notifications'" class="settings-section">
+      <div class="section-header">
+        <h2>Paramètres de Notifications</h2>
+        <p>Choisissez comment vous souhaitez être notifié</p>
+      </div>
+      
+      <div class="settings-list">
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Notifications par email</h3>
+            <p>Recevoir les notifications importantes par email</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.emailNotifications">
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Notifications push</h3>
+            <p>Recevoir des notifications instantanées</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.pushNotifications">
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Mises à jour des candidatures</h3>
+            <p>Être informé des changements de statut</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.applicationUpdates">
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Nouveaux stages</h3>
+            <p>Recevoir des alertes pour de nouveaux stages</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.newInternships">
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Rappels de délais</h3>
+            <p>Être rappelé des échéances importantes</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.deadlineReminders">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy Tab -->
+    <div *ngIf="activeTab === 'privacy'" class="settings-section">
+      <div class="section-header">
+        <h2>Paramètres de Confidentialité</h2>
+        <p>Contrôlez qui peut voir vos informations</p>
+      </div>
+      
+      <div class="form-group">
+        <label for="profileVisibility">Visibilité du profil</label>
+        <select id="profileVisibility" [(ngModel)]="settings.profileVisibility">
+          <option value="public">Public</option>
+          <option value="contacts">Contacts uniquement</option>
+          <option value="private">Privé</option>
+        </select>
+      </div>
+      
+      <div class="settings-list">
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Afficher les informations de contact</h3>
+            <p>Permettre aux autres de voir votre email et téléphone</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.showContactInfo">
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Autoriser les messages</h3>
+            <p>Permettre aux recruteurs de vous contacter</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.allowMessages">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preferences Tab -->
+    <div *ngIf="activeTab === 'preferences'" class="settings-section">
+      <div class="section-header">
+        <h2>Préférences de Candidature</h2>
+        <p>Personnalisez vos préférences pour les stages</p>
+      </div>
+      
+      <div class="preferences-grid">
+        <div class="preference-group">
+          <h3>Pays préférés</h3>
+          <div class="tags-container">
+            <span *ngFor="let country of settings.preferredCountries" class="tag">
+              {{country}}
+              <button (click)="removePreferredCountry(country)" class="tag-remove">×</button>
+            </span>
+          </div>
+          <select (change)="addPreferredCountry($event)" title="Ajouter un pays préféré">
+            <option value="">Ajouter un pays...</option>
+            <option *ngFor="let country of countries" [value]="country">{{country}}</option>
+          </select>
+        </div>
+        
+        <div class="preference-group">
+          <h3>Domaines préférés</h3>
+          <div class="tags-container">
+            <span *ngFor="let domain of settings.preferredDomains" class="tag">
+              {{domain}}
+              <button (click)="removePreferredDomain(domain)" class="tag-remove">×</button>
+            </span>
+          </div>
+          <select (change)="addPreferredDomain($event)" title="Ajouter un domaine préféré">
+            <option value="">Ajouter un domaine...</option>
+            <option *ngFor="let domain of domains" [value]="domain">{{domain}}</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="minDuration">Durée minimale (mois)</label>
+          <input type="number" id="minDuration" [(ngModel)]="settings.minDuration" min="1" max="12">
+        </div>
+        
+        <div class="form-group">
+          <label for="maxDuration">Durée maximale (mois)</label>
+          <input type="number" id="maxDuration" [(ngModel)]="settings.maxDuration" min="1" max="12">
+        </div>
+        
+        <div class="settings-list">
+          <div class="setting-item">
+            <div class="setting-info">
+              <h3>Télétravail accepté</h3>
+              <p>Accepter les stages en télétravail</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" [(ngModel)]="settings.remoteWork">
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <div class="setting-item">
+            <div class="setting-info">
+              <h3>Stages rémunérés uniquement</h3>
+              <p>Ne considérer que les stages avec rémunération</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" [(ngModel)]="settings.paidInternships">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="section-header">
+        <h2>Langue et Région</h2>
+      </div>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="language">Langue</label>
+          <select id="language" [(ngModel)]="settings.language">
+            <option *ngFor="let lang of languages" [value]="lang.code">{{lang.name}}</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="timezone">Fuseau horaire</label>
+          <select id="timezone" [(ngModel)]="settings.timezone">
+            <option *ngFor="let tz of timezones" [value]="tz">{{tz}}</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="dateFormat">Format de date</label>
+          <select id="dateFormat" [(ngModel)]="settings.dateFormat">
+            <option *ngFor="let format of dateFormats" [value]="format">{{format}}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Tab -->
+    <div *ngIf="activeTab === 'security'" class="settings-section">
+      <div class="section-header">
+        <h2>Paramètres de Sécurité</h2>
+        <p>Protégez votre compte et vos données</p>
+      </div>
+      
+      <div class="settings-list">
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Authentification à deux facteurs</h3>
+            <p>Ajouter une couche de sécurité supplémentaire</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.twoFactorAuth">
+            <span class="slider"></span>
+          </label>
+        </div>
+        
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Notifications de connexion</h3>
+            <p>Être informé des nouvelles connexions</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" [(ngModel)]="settings.loginNotifications">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="sessionTimeout">Délai d'expiration de session (minutes)</label>
+        <select id="sessionTimeout" [(ngModel)]="settings.sessionTimeout">
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="60">1 heure</option>
+          <option value="120">2 heures</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="settings-actions">
+    <div class="action-buttons">
+      <button (click)="saveSettings()" [disabled]="isSaving" class="btn btn-primary">
+        <i *ngIf="isSaving" class="fas fa-spinner fa-spin"></i>
+        <i *ngIf="!isSaving" class="fas fa-save"></i>
+        {{isSaving ? 'Sauvegarde...' : 'Sauvegarder'}}
+      </button>
+      
+      <button (click)="resetSettings()" class="btn btn-secondary">
+        <i class="fas fa-undo"></i>
+        Réinitialiser
+      </button>
+    </div>
+    
+    <div class="export-import">
+      <button (click)="exportSettings()" class="btn btn-outline">
+        <i class="fas fa-download"></i>
+        Exporter
+      </button>
+      
+      <label class="btn btn-outline">
+        <i class="fas fa-upload"></i>
+        Importer
+        <input type="file" (change)="importSettings($event)" accept=".json" style="display: none;">
+      </label>
+    </div>
+  </div>
+</div>

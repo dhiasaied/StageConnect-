@@ -1,0 +1,134 @@
+<div class="pfe-details-container" *ngIf="project">
+  <!-- Header -->
+  <div class="details-header">
+    <button class="btn btn-outline-secondary" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="editProject()">
+        <i class="fas fa-edit"></i> Modifier
+      </button>
+      <button class="btn btn-danger" (click)="deleteProject()">
+        <i class="fas fa-trash"></i> Supprimer
+      </button>
+    </div>
+  </div>
+
+  <!-- Project Title -->
+  <div class="project-title-section">
+    <h1>{{ project.title }}</h1>
+    <span class="status-badge" [style.background-color]="project.status.color">
+      {{ project.status.name }}
+    </span>
+  </div>
+
+  <!-- Project Information -->
+  <div class="project-info-grid">
+    <div class="info-card">
+      <h3><i class="fas fa-user-tie"></i> Superviseur</h3>
+      <p>{{ project.supervisor }}</p>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fas fa-calendar-alt"></i> Période</h3>
+      <p>{{ project.startDate | date:'dd/MM/yyyy' }} - {{ project.endDate | date:'dd/MM/yyyy' }}</p>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fas fa-chart-line"></i> Progression</h3>
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div class="progress" [style.width.%]="project.progress"></div>
+        </div>
+        <span class="progress-value">{{ project.progress }}%</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fas fa-file-alt"></i> Documents</h3>
+      <p>{{ project.documents }} document(s)</p>
+    </div>
+
+    <div class="info-card">
+      <h3><i class="fas fa-comments"></i> Feedback</h3>
+      <p>{{ project.feedbacks }} feedback(s)</p>
+    </div>
+  </div>
+
+  <!-- Project Description -->
+  <div class="project-description">
+    <h3>Description du Projet</h3>
+    <p>
+      Ce projet vise à développer une application complète de gestion de projet avec des fonctionnalités 
+      avancées incluant la planification, le suivi des tâches, la gestion des ressources et la génération 
+      de rapports. L'application sera développée en utilisant les technologies modernes du web.
+    </p>
+  </div>
+
+  <!-- Project Objectives -->
+  <div class="project-objectives">
+    <h3>Objectifs du Projet</h3>
+    <ul>
+      <li>Concevoir et implémenter une architecture robuste et scalable</li>
+      <li>Développer une interface utilisateur intuitive et responsive</li>
+      <li>Intégrer des fonctionnalités de gestion de projet avancées</li>
+      <li>Assurer la sécurité et la performance de l'application</li>
+      <li>Réaliser des tests complets et une documentation détaillée</li>
+    </ul>
+  </div>
+
+  <!-- Technologies Used -->
+  <div class="technologies-section">
+    <h3>Technologies Utilisées</h3>
+    <div class="tech-tags">
+      <span class="tech-tag">Angular</span>
+      <span class="tech-tag">Node.js</span>
+      <span class="tech-tag">Express.js</span>
+      <span class="tech-tag">MongoDB</span>
+      <span class="tech-tag">TypeScript</span>
+      <span class="tech-tag">Bootstrap</span>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline-section">
+    <h3>Planning du Projet</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">Janvier 2024</div>
+        <div class="timeline-content">
+          <h4>Phase d'Analyse</h4>
+          <p>Étude des besoins et conception de l'architecture</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Février 2024</div>
+        <div class="timeline-content">
+          <h4>Phase de Développement</h4>
+          <p>Implémentation des fonctionnalités principales</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Mai 2024</div>
+        <div class="timeline-content">
+          <h4>Phase de Test</h4>
+          <p>Tests unitaires et d'intégration</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Juin 2024</div>
+        <div class="timeline-content">
+          <h4>Finalisation</h4>
+          <p>Déploiement et documentation finale</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-container" *ngIf="!project">
+  <div class="spinner-border" role="status">
+    <span class="visually-hidden">Chargement...</span>
+  </div>
+  <p>Chargement des détails du projet...</p>
+</div> 

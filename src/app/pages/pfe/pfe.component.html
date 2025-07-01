@@ -1,0 +1,57 @@
+<div class="pfe-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Gestion des Projets de Fin d'Études</h1>
+      <p class="description">Suivez et gérez facilement vos projets de fin d'études avec une interface intuitive et des fonctionnalités complètes.</p>
+    </div>
+
+    <!-- Projects List -->
+    <div class="projects-list">
+      <div *ngIf="projects.length === 0" class="no-projects">
+        <i class="fas fa-folder-open"></i>
+        <h3>Aucun projet</h3>
+        <p>Créez votre premier projet en cliquant sur le bouton "Nouveau Projet".</p>
+      </div>
+
+      <div class="project-card" *ngFor="let project of projects">
+        <div class="project-header">
+          <h3>{{project.title}}</h3>
+          <span class="status-badge" [style.background-color]="project.status.color">
+            {{project.status.name}}
+          </span>
+        </div>
+
+        <div class="project-info">
+          <div class="info-item">
+            <i class="fas fa-user-tie"></i>
+            <span>{{project.supervisor}}</span>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>{{project.startDate | date:'dd/MM/yyyy'}} - {{project.endDate | date:'dd/MM/yyyy'}}</span>
+          </div>
+        </div>
+
+        <div class="progress-section">
+          <div class="progress-label">Progression</div>
+          <div class="progress-bar">
+            <div class="progress" [style.width.%]="project.progress"></div>
+          </div>
+          <div class="progress-value">{{project.progress}}%</div>
+        </div>
+
+        <div class="project-actions">
+          <button class="btn btn-outline-primary" (click)="viewProjectDetails(project)">
+            <i class="fas fa-info-circle"></i> Détails
+          </button>
+          <button class="btn btn-outline-success" (click)="viewDocuments(project)">
+            <i class="fas fa-file-alt"></i> Documents ({{project.documents}})
+          </button>
+          <button class="btn btn-outline-info" (click)="viewFeedback(project)">
+            <i class="fas fa-comments"></i> Feedback ({{project.feedbacks}})
+          </button>
+        </div>
+      </div>
+    </div>
+
+</div>

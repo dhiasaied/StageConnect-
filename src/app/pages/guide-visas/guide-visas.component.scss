@@ -1,0 +1,422 @@
+// Variables
+$primary-color: #667eea;
+$secondary-color: #764ba2;
+$success-color: #10b981;
+$warning-color: #f59e0b;
+$danger-color: #ef4444;
+$text-primary: #1f2937;
+$text-secondary: #6b7280;
+$text-muted: #9ca3af;
+$background-light: #f8fafc;
+$white: #ffffff;
+$border-color: #e5e7eb;
+$border-radius: 12px;
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+// Mixins
+@mixin transition($property: all, $duration: 0.3s, $timing: ease) {
+  transition: $property $duration $timing;
+}
+
+.visa-guide-container {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  background-color: $background-light;
+
+  .guide-header {
+    text-align: center;
+    margin-bottom: 3rem;
+
+    .guide-title {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      color: $text-primary;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      background: linear-gradient(135deg, $primary-color, $secondary-color);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .guide-description {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: $text-secondary;
+      line-height: 1.8;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+  }
+}
+
+.search-container {
+  margin-bottom: 2rem;
+  max-width: 600px;
+  display: flex;
+  justify-content: center;
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: $white;
+    border-radius: $border-radius;
+    padding: 0.75rem;
+    box-shadow: $shadow-md;
+    
+    .search-input {
+      flex: 1;
+      border: none;
+      background: none;
+      outline: none;
+      padding: 0.75rem;
+      font-size: 1rem;
+      color: $text-primary;
+      @include transition();
+
+      &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+      }
+    }
+
+    .search-btn {
+      background: none;
+      border: none;
+      padding: 0.75rem;
+      cursor: pointer;
+      color: $text-primary;
+      @include transition();
+
+      &:hover {
+        color: $primary-color;
+      }
+    }
+  }
+}
+
+.countries-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+  padding: 1rem;
+}
+
+.details-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+
+  .modal-content {
+    background: $white;
+    border-radius: $border-radius;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: $shadow-lg;
+    position: relative;
+    padding: 2.5rem;
+    border: 2px solid rgba($primary-color, 0.1);
+    transform: translateY(0);
+    @include transition(transform 0.3s ease);
+
+    &:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .close-button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: $text-secondary;
+      cursor: pointer;
+      padding: 0.5rem;
+      @include transition();
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+      &:hover {
+        color: $danger-color;
+        background-color: rgba($danger-color, 0.1);
+        transform: scale(1.1);
+      }
+    }
+
+    .country-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+
+      .country-icon {
+        font-size: 3.5rem;
+        color: $primary-color;
+        margin-bottom: 1.2rem;
+        animation: pulse 2s infinite;
+      }
+
+      h2 {
+        font-size: 2.25rem;
+        color: $text-primary;
+        font-weight: 700;
+        margin: 0;
+        background: linear-gradient(135deg, $primary-color, $secondary-color);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+
+    .visa-details {
+      h3 {
+        color: $text-primary;
+        font-size: 1.625rem;
+        margin: 2.5rem 0 1.25rem;
+        border-bottom: 2px solid $border-color;
+        padding-bottom: 0.75rem;
+        position: relative;
+        padding-left: 1.5rem;
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 8px;
+          height: 8px;
+          background-color: $primary-color;
+          border-radius: 50%;
+        }
+      }
+
+      .details-section {
+        margin-bottom: 2rem;
+        background: $background-light;
+        padding: 1.5rem;
+        border-radius: $border-radius;
+        @include transition();
+
+        &:hover {
+          background: rgba($primary-color, 0.05);
+          transform: translateX(5px);
+        }
+
+        h4 {
+          color: $text-secondary;
+          font-size: 1.375rem;
+          margin: 1rem 0 0.75rem;
+          font-weight: 600;
+        }
+
+        p {
+          color: $text-primary;
+          line-height: 1.8;
+          margin: 0;
+          font-size: 1rem;
+        }
+
+        ul {
+          list-style: none;
+          padding: 0;
+          margin: 0.75rem 0;
+
+          li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            color: $text-primary;
+            font-size: 1rem;
+
+            &:before {
+              content: "•";
+              color: $primary-color;
+              font-weight: bold;
+              margin-right: 0.75rem;
+              font-size: 1.2rem;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.country-card {
+  background: $white;
+  border-radius: $border-radius;
+  padding: 1.5rem;
+  box-shadow: $shadow-md;
+  @include transition();
+  cursor: pointer;
+  border: 1px solid $border-color;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: $primary-color;
+    box-shadow: $shadow-lg;
+  }
+}
+
+.flag-container {
+  width: 120px;
+  height: 80px;
+  margin-bottom: 1rem;
+  
+  .country-flag {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: $border-radius;
+  }
+}
+
+.country-info {
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.5rem;
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: $text-secondary;
+    line-height: 1.6;
+  }
+}
+
+.details-btn {
+  width: 100%;
+  background: $primary-color;
+  color: $white;
+  border: none;
+  padding: 0.75rem;
+  border-radius: $border-radius;
+  cursor: pointer;
+  font-size: 1rem;
+  @include transition();
+
+  &:hover {
+    background: $secondary-color;
+  }
+}
+
+.details-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: $white;
+  border-radius: $border-radius;
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  padding: 2rem;
+  box-shadow: $shadow-lg;
+}
+
+.close-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: $text-secondary;
+  font-size: 1.5rem;
+  padding: 0.5rem;
+  @include transition();
+
+  &:hover {
+    color: $text-primary;
+  }
+}
+
+.country-header .country-flag {
+  width: 180px;
+  height: 120px;
+  margin-bottom: 1.5rem;
+  border-radius: $border-radius;
+}
+
+.visa-details {
+  h3 {
+    margin: 0 0 1.5rem 0;
+    color: $primary-color;
+    font-weight: 600;
+  }
+
+  .details-section {
+    margin-bottom: 1.5rem;
+    
+    h4 {
+      margin: 0 0 0.75rem 0;
+      color: $text-primary;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      color: $text-secondary;
+      line-height: 1.6;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1rem;
+      color: $text-secondary;
+
+      li {
+        margin-bottom: 0.75rem;
+        @include transition();
+
+        &:hover {
+          color: $primary-color;
+        }
+      }
+    }
+  }
+}

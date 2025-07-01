@@ -1,0 +1,15 @@
+<div class="student-profiles">
+  <h2>Profils Étudiants</h2>
+  <div *ngIf="loading" class="loading">Chargement...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+  <div *ngIf="!loading && !error && students.length === 0" class="empty">Aucun profil étudiant trouvé.</div>
+  <div class="profiles-list" *ngIf="students.length > 0">
+    <div class="student-card" *ngFor="let student of students">
+      <img *ngIf="student.profile_picture" [src]="student.profile_picture" alt="Photo de {{student.first_name}}" class="profile-pic" />
+      <div class="info">
+        <h3>{{ student.first_name }} {{ student.last_name }}</h3>
+        <p>Email : {{ student.email }}</p>
+      </div>
+    </div>
+  </div>
+</div> 
