@@ -25,20 +25,24 @@
   <div class="filters-container">
     <div class="filters">
       <div class="filter-group">
-        <label for="country">Pays:</label>
-        <input type="text" id="country" [(ngModel)]="filter.country" (input)="applyFilters()">
+        <label for="location">Localisation:</label>
+        <select id="location" [(ngModel)]="filter.location" (change)="applyFilters()">
+          <option value="">Tous</option>
+          <option *ngFor="let l of locations" [value]="l">{{l}}</option>
+        </select>
       </div>
       <div class="filter-group">
         <label for="domain">Domaine:</label>
-        <input type="text" id="domain" [(ngModel)]="filter.domain" (input)="applyFilters()">
+        <select id="domain" [(ngModel)]="filter.domain" (change)="applyFilters()">
+          <option value="">Tous</option>
+          <option *ngFor="let d of domains" [value]="d">{{d}}</option>
+        </select>
       </div>
       <div class="filter-group">
         <label for="duration">Durée (mois):</label>
         <select id="duration" [(ngModel)]="filter.duration" (change)="applyFilters()">
-          <option value="0">Tous</option>
-          <option value="3">3 mois</option>
-          <option value="6">6 mois</option>
-          <option value="9">9 mois</option>
+          <option [ngValue]="0">Tous</option>
+          <option *ngFor="let dur of durations" [ngValue]="dur">{{dur}} mois</option>
         </select>
       </div>
       <div class="filter-group">
@@ -53,11 +57,19 @@
     <div class="stages-list">
       <div *ngFor="let stage of filteredStages" class="stage-card">
         <h3>{{stage.title}}</h3>
+        <span *ngIf="stage.is_active" class="badge badge-success">Active</span>
+        <span *ngIf="!stage.is_active" class="badge badge-secondary">Inactive</span>
+        <p class="stage-description">{{stage.description}}</p>
         <p><strong>Entreprise:</strong> {{stage.company}}</p>
         <p><strong>Localisation:</strong> {{stage.location}}, {{stage.country}}</p>
         <p><strong>Domaine:</strong> {{stage.domain}}</p>
         <p><strong>Durée:</strong> {{stage.duration}} mois</p>
-        <p class="stage-description">{{stage.description}}</p>
+        <p><strong>Salaire:</strong> 
+          <ng-container *ngIf="stage.salary_range; else notSpecified">
+            {{stage.salary_range}} €
+          </ng-container>
+          <ng-template #notSpecified>Non spécifié</ng-template>
+        </p>
         
         <!-- Application Status -->
         <div *ngIf="stage.applied" class="application-status">

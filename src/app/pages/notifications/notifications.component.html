@@ -82,7 +82,7 @@
         *ngFor="let notification of notifications; let i = index" 
         class="notification-item" 
         role="listitem"
-        [attr.aria-label]="'Notification ' + (i + 1) + ': ' + notification.title"
+        [attr.aria-label]="'Notification ' + (i + 1) + ': ' + notification.type"
         tabindex="0"
         (keydown.enter)="onNotificationClick(notification)"
         (click)="onNotificationClick(notification)">
@@ -98,12 +98,12 @@
             <span class="type-label">{{ getNotificationType(notification) }}</span>
           </div>
           <div class="notification-time">
-            <time [attr.datetime]="notification.date">{{ formatDate(notification.date) }}</time>
+            <time [attr.datetime]="notification.created_at">{{ formatDate(notification.created_at) }}</time>
           </div>
         </div>
 
         <div class="notification-body">
-          <h3 class="notification-title">{{ notification.title }}</h3>
+          <h3 class="notification-title">{{ notification.type }}</h3>
           <p class="notification-message">{{ notification.message }}</p>
         </div>
 

@@ -1,35 +1,36 @@
 const { pool } = require('../config/database');
 const { validationResult } = require('express-validator');
 
-// Récupérer tous les guides de visas
+// Récupérer tous les visas
 const getAllVisaGuides = async (req, res) => {
     try {
-        const { continent, country } = req.query;
+        const { country, status } = req.query;
 
-        let query = 'SELECT * FROM visa_guides WHERE is_active = true';
+        let query = 'SELECT * FROM visas';
         let params = [];
+        let conditions = [];
 
-        // Filtres
-        if (continent) {
-            query += ' AND continent = ?';
-            params.push(continent);
-        }
         if (country) {
-            query += ' AND country LIKE ?';
+            conditions.push('country LIKE ?');
             params.push(`%${country}%`);
         }
-
+        if (status) {
+            conditions.push('status = ?');
+            params.push(status);
+        }
+        if (conditions.length > 0) {
+            query += ' WHERE ' + conditions.join(' AND ');
+        }
         query += ' ORDER BY country ASC';
 
-        const [guides] = await pool.execute(query, params);
+        const [visas] = await pool.execute(query, params);
 
         res.json({
             success: true,
-            data: guides
+            data: visas
         });
-
     } catch (error) {
-        console.error('Erreur lors de la récupération des guides de visas:', error);
+        console.error('Erreur lors de la récupération des visas:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'
@@ -37,40 +38,26 @@ const getAllVisaGuides = async (req, res) => {
     }
 };
 
-// Récupérer un guide de visa par ID
+// Récupérer un visa par ID
 const getVisaGuideById = async (req, res) => {
     try {
         const { id } = req.params;
-
-        const [guides] = await pool.execute(
-            'SELECT * FROM visa_guides WHERE id = ? AND is_active = true',
+        const [visas] = await pool.execute(
+            'SELECT * FROM visas WHERE id = ?',
             [id]
         );
-
-        if (guides.length === 0) {
+        if (visas.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Guide de visa non trouvé'
+                message: 'Visa non trouvé'
             });
         }
-
-        // Parser les documents requis si c'est une chaîne JSON
-        const guide = guides[0];
-        if (guide.documents_required && typeof guide.documents_required === 'string') {
-            try {
-                guide.documents_required = JSON.parse(guide.documents_required);
-            } catch (e) {
-                guide.documents_required = [];
-            }
-        }
-
         res.json({
             success: true,
-            data: guide
+            data: visas[0]
         });
-
     } catch (error) {
-        console.error('Erreur lors de la récupération du guide de visa:', error);
+        console.error('Erreur lors de la récupération du visa:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'
@@ -78,7 +65,7 @@ const getVisaGuideById = async (req, res) => {
     }
 };
 
-// Créer un nouveau guide de visa (admin uniquement)
+// Créer un nouveau visa (admin uniquement)
 const createVisaGuide = async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -89,44 +76,27 @@ const createVisaGuide = async (req, res) => {
                 errors: errors.array()
             });
         }
-
-        const { 
-            country, flag_url, continent, summary, passport_requirement, 
-            visa_type, duration, entry_requirements, documents_required, additional_info 
-        } = req.body;
-
-        // Vérifier que l'utilisateur est admin
+        const { country, status, application_date } = req.body;
         if (req.user.role !== 'admin') {
             return res.status(403).json({
                 success: false,
                 message: 'Accès non autorisé'
             });
         }
-
-        // Convertir documents_required en JSON si c'est un tableau
-        const documentsJson = Array.isArray(documents_required) 
-            ? JSON.stringify(documents_required) 
-            : documents_required;
-
         const [result] = await pool.execute(
-            `INSERT INTO visa_guides (country, flag_url, continent, summary, passport_requirement, 
-                                     visa_type, duration, entry_requirements, documents_required, additional_info)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [country, flag_url, continent, summary, passport_requirement, 
-             visa_type, duration, entry_requirements, documentsJson, additional_info]
+            `INSERT INTO visas (country, status, application_date) VALUES (?, ?, ?)`,
+            [country, status, application_date]
         );
-
         res.status(201).json({
             success: true,
-            message: 'Guide de visa créé avec succès',
+            message: 'Visa créé avec succès',
             data: {
                 id: result.insertId,
                 country
             }
         });
-
     } catch (error) {
-        console.error('Erreur lors de la création du guide de visa:', error);
+        console.error('Erreur lors de la création du visa:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'
@@ -134,58 +104,37 @@ const createVisaGuide = async (req, res) => {
     }
 };
 
-// Mettre à jour un guide de visa
+// Mettre à jour un visa
 const updateVisaGuide = async (req, res) => {
     try {
         const { id } = req.params;
-        const { 
-            country, flag_url, continent, summary, passport_requirement, 
-            visa_type, duration, entry_requirements, documents_required, additional_info, is_active 
-        } = req.body;
-
-        // Vérifier que l'utilisateur est admin
+        const { country, status, application_date } = req.body;
         if (req.user.role !== 'admin') {
             return res.status(403).json({
                 success: false,
                 message: 'Accès non autorisé'
             });
         }
-
-        // Vérifier que le guide existe
-        const [guides] = await pool.execute(
-            'SELECT id FROM visa_guides WHERE id = ?',
+        const [visas] = await pool.execute(
+            'SELECT id FROM visas WHERE id = ?',
             [id]
         );
-
-        if (guides.length === 0) {
+        if (visas.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Guide de visa non trouvé'
+                message: 'Visa non trouvé'
             });
         }
-
-        // Convertir documents_required en JSON si c'est un tableau
-        const documentsJson = Array.isArray(documents_required) 
-            ? JSON.stringify(documents_required) 
-            : documents_required;
-
         await pool.execute(
-            `UPDATE visa_guides 
-             SET country = ?, flag_url = ?, continent = ?, summary = ?, passport_requirement = ?,
-                 visa_type = ?, duration = ?, entry_requirements = ?, documents_required = ?, 
-                 additional_info = ?, is_active = ?
-             WHERE id = ?`,
-            [country, flag_url, continent, summary, passport_requirement, 
-             visa_type, duration, entry_requirements, documentsJson, additional_info, is_active, id]
+            `UPDATE visas SET country = ?, status = ?, application_date = ? WHERE id = ?`,
+            [country, status, application_date, id]
         );
-
         res.json({
             success: true,
-            message: 'Guide de visa mis à jour avec succès'
+            message: 'Visa mis à jour avec succès'
         });
-
     } catch (error) {
-        console.error('Erreur lors de la mise à jour du guide de visa:', error);
+        console.error('Erreur lors de la mise à jour du visa:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'
@@ -193,40 +142,33 @@ const updateVisaGuide = async (req, res) => {
     }
 };
 
-// Supprimer un guide de visa
+// Supprimer un visa
 const deleteVisaGuide = async (req, res) => {
     try {
         const { id } = req.params;
-
-        // Vérifier que l'utilisateur est admin
         if (req.user.role !== 'admin') {
             return res.status(403).json({
                 success: false,
                 message: 'Accès non autorisé'
             });
         }
-
-        const [guides] = await pool.execute(
-            'SELECT id FROM visa_guides WHERE id = ?',
+        const [visas] = await pool.execute(
+            'SELECT id FROM visas WHERE id = ?',
             [id]
         );
-
-        if (guides.length === 0) {
+        if (visas.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Guide de visa non trouvé'
+                message: 'Visa non trouvé'
             });
         }
-
-        await pool.execute('DELETE FROM visa_guides WHERE id = ?', [id]);
-
+        await pool.execute('DELETE FROM visas WHERE id = ?', [id]);
         res.json({
             success: true,
-            message: 'Guide de visa supprimé avec succès'
+            message: 'Visa supprimé avec succès'
         });
-
     } catch (error) {
-        console.error('Erreur lors de la suppression du guide de visa:', error);
+        console.error('Erreur lors de la suppression du visa:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'
@@ -234,12 +176,12 @@ const deleteVisaGuide = async (req, res) => {
     }
 };
 
-// Rechercher des guides de visas
+// Rechercher des visas
 const searchVisaGuides = async (req, res) => {
     try {
         const { q, continent } = req.query;
 
-        let query = 'SELECT * FROM visa_guides WHERE is_active = true';
+        let query = 'SELECT * FROM visas WHERE is_active = true';
         let params = [];
 
         if (q) {
@@ -255,15 +197,15 @@ const searchVisaGuides = async (req, res) => {
 
         query += ' ORDER BY country ASC';
 
-        const [guides] = await pool.execute(query, params);
+        const [visas] = await pool.execute(query, params);
 
         res.json({
             success: true,
-            data: guides
+            data: visas
         });
 
     } catch (error) {
-        console.error('Erreur lors de la recherche des guides de visas:', error);
+        console.error('Erreur lors de la recherche des visas:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'
@@ -275,7 +217,7 @@ const searchVisaGuides = async (req, res) => {
 const getContinents = async (req, res) => {
     try {
         const [continents] = await pool.execute(
-            'SELECT DISTINCT continent FROM visa_guides WHERE is_active = true ORDER BY continent'
+            'SELECT DISTINCT continent FROM visas WHERE is_active = true ORDER BY continent'
         );
 
         const continentList = continents.map(c => c.continent);

@@ -183,6 +183,57 @@ $shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
       }
     }
   }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: 1.5rem;
+
+    .profile-btn {
+      @include flex-center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: $white;
+      border: none;
+      box-shadow: $shadow-sm;
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.2s;
+      padding: 0;
+      outline: none;
+      i {
+        color: $primary-color;
+        font-size: 1.3rem;
+        transition: color 0.2s;
+      }
+      &:hover, &:focus {
+        box-shadow: $shadow-lg;
+        transform: translateY(-2px) scale(1.05);
+        i {
+          color: $primary-dark;
+        }
+      }
+    }
+
+    .connect-btn {
+      background: $primary-color;
+      color: $white;
+      border: none;
+      border-radius: 1.5rem;
+      padding: 0.7rem 1.6rem;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: $shadow-sm;
+      @include transition(background, 0.2s, ease);
+      &:hover, &:focus {
+        background: $primary-light;
+        box-shadow: $shadow-lg;
+        outline: none;
+      }
+    }
+  }
 }
 
 // Animation d'entrée
@@ -235,42 +286,4 @@ $shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   .navbar {
     display: none;
   }
-}
-
-.param-dropdown {
-  position: relative;
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: 120%;
-  right: 0;
-  min-width: 150px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 8px 32px 0 rgba(30, 64, 175, 0.18);
-  padding: 0.5rem 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  animation: fadeInDown 0.25s;
-}
-
-.dropdown-item {
-  padding: 0.75rem 1.25rem;
-  color: #1e40af;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 1rem;
-  border: none;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: background 0.2s, color 0.2s;
-}
-
-.dropdown-item:hover {
-  background: #e2e8f0;
-  color: #667eea;
 }

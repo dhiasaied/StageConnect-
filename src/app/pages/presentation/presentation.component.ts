@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { ApiService, Presentation } from '../../services/api.service';
 
 export interface PresentationType {
   id: number;
@@ -28,7 +29,7 @@ export interface PresentationTemplate {
   templateUrl: './presentation.component.html',
   styleUrls: ['./presentation.component.scss']
 })
-export class PresentationComponent {
+export class PresentationComponent implements OnInit {
   title = 'Présentations';
   description = 'Modèles PowerPoint professionnelles';
 
@@ -36,88 +37,56 @@ export class PresentationComponent {
   showPreviewModal = false;
   selectedTemplate: PresentationTemplate | null = null;
 
-  // Types de présentations
-  presentationTypes: PresentationType[] = [
-    { id: 1, name: 'Business' },
-    { id: 2, name: 'Éducation' },
-    { id: 3, name: 'Marketing' },
-    { id: 4, name: 'Technologie' },
-    { id: 5, name: 'Général' }
-  ];
+  // Types de présentations (dynamique)
+  presentationTypes: PresentationType[] = [];
 
   // Modèles de présentation
-  templates: PresentationTemplate[] = [
-    {
-      id: 1,
-      name: 'Modern Business',
-      type: this.presentationTypes[0],
-      coverImage: 'assets/presentations/modern-business.jpg',
-      description: 'Modèle moderne pour présentations d\'entreprise avec design professionnel et élégant',
-      downloadUrl: 'assets/presentations/modern-business.pptx',
-      previewUrl: 'assets/presentations/modern-business.jpg',
-      slides: 25,
-      fileSize: '2.4 MB',
-      lastUpdated: '2024-01-15'
-    },
-    {
-      id: 2,
-      name: 'Education Course',
-      type: this.presentationTypes[1],
-      coverImage: 'assets/presentations/education.jpg',
-      description: 'Modèle pour présentations éducatives avec sections interactives',
-      downloadUrl: 'assets/presentations/education.pptx',
-      previewUrl: 'assets/presentations/education.jpg',
-      slides: 30,
-      fileSize: '3.1 MB',
-      lastUpdated: '2024-01-10'
-    },
-    {
-      id: 3,
-      name: 'Tech Presentation',
-      type: this.presentationTypes[3],
-      coverImage: 'assets/presentations/tech.jpg',
-      description: 'Modèle pour présentations technologiques avec graphiques avancés',
-      downloadUrl: 'assets/presentations/tech.pptx',
-      previewUrl: 'assets/presentations/tech.jpg',
-      slides: 20,
-      fileSize: '2.8 MB',
-      lastUpdated: '2024-01-12'
-    },
-    {
-      id: 4,
-      name: 'Marketing Strategy',
-      type: this.presentationTypes[2],
-      coverImage: 'assets/presentations/marketing.jpg',
-      description: 'Modèle pour présentations marketing avec analyses de données',
-      downloadUrl: 'assets/presentations/marketing.pptx',
-      previewUrl: 'assets/presentations/marketing.jpg',
-      slides: 28,
-      fileSize: '2.9 MB',
-      lastUpdated: '2024-01-08'
-    },
-    {
-      id: 5,
-      name: 'General Purpose',
-      type: this.presentationTypes[4],
-      coverImage: 'assets/presentations/general.jpg',
-      description: 'Modèle polyvalent adapté à tous types de présentations',
-      downloadUrl: 'assets/presentations/general.pptx',
-      previewUrl: 'assets/presentations/general.jpg',
-      slides: 22,
-      fileSize: '2.2 MB',
-      lastUpdated: '2024-01-05'
-    }
-  ];
+  templates: PresentationTemplate[] = [];
+  // Ajout d'un indicateur de chargement
+  isLoading = false;
+  // Filtre actuel (utiliser l'id pour le select)
+  selectedTypeId: number | null = null;
 
-  // Filtre actuel
-  selectedType: PresentationType | null = null;
+  constructor(private apiService: ApiService) {}
+
+  ngOnInit(): void {
+    this.isLoading = true;
+    this.apiService.getPresentations().subscribe({
+      next: (response) => {
+        this.isLoading = false;
+        if (response && response.data) {
+          // Get unique categories from API response
+          const uniqueCategories = Array.from(new Set(response.data.map((p: any) => p.category).filter(Boolean)));
+          this.presentationTypes = uniqueCategories.map((cat, idx) => ({ id: idx + 1, name: cat }));
+
+          this.templates = response.data.map((p: any) => ({
+            id: p.id,
+            name: p.title,
+            // Use the dynamic type from the generated list
+            type: this.presentationTypes.find(t => t.name === p.category) || { id: 0, name: 'Non spécifié' },
+            coverImage: p.thumbnail_url, // Utiliser le chemin complet fourni par l'API
+            description: p.description || 'Présentation générée',
+            downloadUrl: p.file_url,
+            previewUrl: p.thumbnail_url, // Utiliser la miniature comme preview
+            slides: 20, // Always set to 20 slides
+            fileSize: '1 KO', // Always set to 1 KO
+            lastUpdated: p.created_at || ''
+          }));
+        }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        console.error('Erreur lors du chargement des présentations:', err);
+      }
+    });
+  }
 
   // Méthode pour filtrer les templates
   getFilteredTemplates(): PresentationTemplate[] {
-    if (!this.selectedType) {
+    if (!this.selectedTypeId) {
       return this.templates;
     }
-    return this.templates.filter(template => template.type.id === this.selectedType!.id);
+    return this.templates.filter(template => template.type.id === this.selectedTypeId);
   }
 
   // Méthode pour prévisualiser
@@ -134,12 +103,15 @@ export class PresentationComponent {
 
   // Méthode pour télécharger
   downloadTemplate(template: PresentationTemplate) {
+    // Déduire l'extension réelle du fichier à partir de l'URL
+    const url = template.downloadUrl;
+    const extension = url.split('.').pop()?.split('?')[0] || 'pptx';
+    const fileName = `${template.name}.${extension}`;
+
     // Créer un lien temporaire pour le téléchargement
     const link = document.createElement('a');
-    link.href = template.downloadUrl;
-    link.download = `${template.name}.pptx`;
-    
-    // Ajouter le lien au DOM, cliquer dessus, puis le supprimer
+    link.href = url;
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

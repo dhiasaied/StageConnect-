@@ -22,14 +22,14 @@
       <a routerLink="/notifications" routerLinkActive="active" class="nav-item">
         <i class="fas fa-bell"></i> 
       </a>
-      <div class="nav-item param-dropdown" (click)="toggleMenu()" style="position:relative; cursor:pointer;">
-        <i class="fas fa-cog"></i>
-        <div class="dropdown-menu" *ngIf="isExpanded">
-          <a class="dropdown-item" routerLink="/profil">Profil</a>
-          <a class="dropdown-item" (click)="goToSettings()">Paramètres</a>
-          <a class="dropdown-item" (click)="logout()">Déconnecter</a>
-        </div>
-      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="profile-btn" aria-label="Profil" [routerLink]="['/profil']">
+        <i class="fas fa-user"></i>
+      </button>
+      <button class="connect-btn" [routerLink]="['/connexion']">
+        Se connecter
+      </button>
     </div>
   </div>
 </nav>

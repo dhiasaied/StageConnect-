@@ -1,0 +1,43 @@
+<div class="contact-container">
+  <div class="contact-form">
+    <h2>Contactez-nous</h2>
+    <p>Des questions ou des remarques? Écrivez-nous simplement un message!</p>
+    <form (submit)="onSubmit($event)">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="Enter a valid email address" required>
+      </div>
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter your Name" required>
+      </div>
+      <div class="form-group">
+        <label for="phone">Téléphone</label>
+        <input type="tel" id="phone" name="phone" placeholder="Votre numéro de téléphone">
+      </div>
+      <div class="form-group">
+        <label for="subject">Sujet</label>
+        <select id="subject" name="subject" required>
+          <option value="">Sélectionnez un sujet</option>
+          <option value="guide-visas">Guide des Visas</option>
+          <option value="pfe">Projets PFE</option>
+          <option value="presentation">Modèles présentation PowerPoint</option>
+          <option value="stage">Stage</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="message">Votre message</label>
+        <textarea id="message" name="message" rows="4" placeholder="Écrivez votre message ici..." required></textarea>
+      </div>
+      <button type="submit">SOUMETTRE</button>
+    </form>
+  </div>
+  <div class="contact-info">
+    <h3><span class="icon-club" aria-hidden="true"><svg width="22" height="22" fill="#1e40af" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3a2 2 0 110 4 2 2 0 010-4zm0 15.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></span> À Propos StageConnect+</h3>
+    <p>Votre espace complet pour organiser vos projets scolaires et préparer efficacement votre avenir professionnel.</p>
+    <h4><span class="icon-phone" aria-hidden="true"><svg width="20" height="20" fill="#1e40af" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.2 2.2z"/></svg></span> Télephone</h4>
+    <p>+216 92 021 578</p>
+    <h4><span class="icon-location" aria-hidden="true"><svg width="20" height="20" fill="#1e40af" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z"/></svg></span> Emplacement de Notre Societé</h4>    
+     <p>Rue Jerba Plage Béni Khair, Nabeul</p>
+  </div>
+</div>

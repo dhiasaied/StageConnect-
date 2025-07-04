@@ -11,6 +11,7 @@ Backend Node.js avec MySQL pour l'application Stage-Connect, une plateforme de g
 - **API RESTful** avec validation des données
 - **Sécurité** : rate limiting, CORS, Helmet
 - **Base de données MySQL** avec relations complètes
+- **Formulaire de contact** : réception et gestion des messages de contact
 
 ## 📋 Prérequis
 
@@ -105,6 +106,13 @@ npm start
 - `PUT /api/visas/:id` - Modifier un guide (admin)
 - `DELETE /api/visas/:id` - Supprimer un guide (admin)
 
+### Contacts
+- `GET /api/contacts` - Liste des messages de contact (admin)
+- `GET /api/contacts/:id` - Détail d'un message de contact (admin)
+- `POST /api/contacts` - Envoyer un message de contact (public)
+- `PUT /api/contacts/:id` - Mettre à jour un message de contact (admin)
+- `DELETE /api/contacts/:id` - Supprimer un message de contact (admin)
+
 ## 🔐 Authentification
 
 L'API utilise JWT pour l'authentification. Incluez le token dans le header :
@@ -131,6 +139,7 @@ Authorization: Bearer <votre_token_jwt>
 - `presentations` - Présentations
 - `favorites` - Favoris utilisateurs
 - `messages` - Messages entre utilisateurs
+- `contacts` - Messages envoyés via le formulaire de contact
 
 ## 🛡️ Sécurité
 

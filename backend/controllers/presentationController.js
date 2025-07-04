@@ -4,24 +4,23 @@ const { validationResult } = require('express-validator');
 // Récupérer toutes les présentations
 const getAllPresentations = async (req, res) => {
     try {
-        const { page = 1, limit = 10, category, is_public = true } = req.query;
+        const { page = 1, limit = 10, category } = req.query;
         const offset = (page - 1) * limit;
 
         let query = `
-            SELECT p.*, u.first_name, u.last_name, u.profile_picture
-            FROM presentations p
-            JOIN users u ON p.user_id = u.id
-            WHERE p.is_public = ?
+            SELECT *
+            FROM presentations
+            WHERE 1
         `;
-        let params = [is_public === 'true'];
+        let params = [];
 
         // Filtre par catégorie
         if (category) {
-            query += ' AND p.category = ?';
+            query += ' AND category = ?';
             params.push(category);
         }
 
-        query += ' ORDER BY p.created_at DESC LIMIT ? OFFSET ?';
+        query += ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
         params.push(parseInt(limit), offset);
 
         const [presentations] = await pool.execute(query, params);
@@ -29,14 +28,13 @@ const getAllPresentations = async (req, res) => {
         // Compter le total
         let countQuery = `
             SELECT COUNT(*) as total
-            FROM presentations p
-            JOIN users u ON p.user_id = u.id
-            WHERE p.is_public = ?
+            FROM presentations
+            WHERE 1
         `;
-        let countParams = [is_public === 'true'];
+        let countParams = [];
 
         if (category) {
-            countQuery += ' AND p.category = ?';
+            countQuery += ' AND category = ?';
             countParams.push(category);
         }
 
@@ -69,11 +67,8 @@ const getPresentationById = async (req, res) => {
         const { id } = req.params;
 
         const [presentations] = await pool.execute(
-            `SELECT p.*, u.first_name, u.last_name, u.profile_picture
-             FROM presentations p
-             JOIN users u ON p.user_id = u.id
-             WHERE p.id = ? AND (p.is_public = true OR p.user_id = ?)`,
-            [id, req.user?.id || 0]
+            `SELECT * FROM presentations WHERE id = ? AND (is_public = true)`,
+            [id]
         );
 
         if (presentations.length === 0) {
@@ -109,13 +104,12 @@ const createPresentation = async (req, res) => {
             });
         }
 
-        const userId = req.user.id;
         const { title, description, category, file_url, thumbnail_url, is_public = false } = req.body;
 
         const [result] = await pool.execute(
-            `INSERT INTO presentations (user_id, title, description, category, file_url, thumbnail_url, is_public)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [userId, title, description, category, file_url, thumbnail_url, is_public]
+            `INSERT INTO presentations (title, description, category, file_url, thumbnail_url, is_public)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [title, description, category, file_url, thumbnail_url, is_public]
         );
 
         res.status(201).json({
@@ -123,8 +117,7 @@ const createPresentation = async (req, res) => {
             message: 'Présentation créée avec succès',
             data: {
                 id: result.insertId,
-                title,
-                user_id: userId
+                title
             }
         });
 
@@ -141,19 +134,18 @@ const createPresentation = async (req, res) => {
 const updatePresentation = async (req, res) => {
     try {
         const { id } = req.params;
-        const userId = req.user.id;
         const { title, description, category, file_url, thumbnail_url, is_public } = req.body;
 
-        // Vérifier que l'utilisateur est propriétaire de la présentation
+        // Vérifier que la présentation existe
         const [presentations] = await pool.execute(
-            'SELECT id FROM presentations WHERE id = ? AND user_id = ?',
-            [id, userId]
+            'SELECT id FROM presentations WHERE id = ?',
+            [id]
         );
 
         if (presentations.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Présentation non trouvée ou accès non autorisé'
+                message: 'Présentation non trouvée'
             });
         }
 
@@ -182,18 +174,16 @@ const updatePresentation = async (req, res) => {
 const deletePresentation = async (req, res) => {
     try {
         const { id } = req.params;
-        const userId = req.user.id;
 
-        // Vérifier que l'utilisateur est propriétaire de la présentation
         const [result] = await pool.execute(
-            'DELETE FROM presentations WHERE id = ? AND user_id = ?',
-            [id, userId]
+            'DELETE FROM presentations WHERE id = ?',
+            [id]
         );
 
         if (result.affectedRows === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Présentation non trouvée ou accès non autorisé'
+                message: 'Présentation non trouvée'
             });
         }
 
@@ -211,54 +201,10 @@ const deletePresentation = async (req, res) => {
     }
 };
 
-// Récupérer les présentations d'un utilisateur
-const getUserPresentations = async (req, res) => {
-    try {
-        const userId = req.user.id;
-        const { page = 1, limit = 10 } = req.query;
-        const offset = (page - 1) * limit;
-
-        const [presentations] = await pool.execute(
-            `SELECT id, title, description, category, file_url, thumbnail_url, is_public, created_at, updated_at
-             FROM presentations
-             WHERE user_id = ?
-             ORDER BY created_at DESC
-             LIMIT ? OFFSET ?`,
-            [userId, parseInt(limit), offset]
-        );
-
-        // Compter le total
-        const [countResult] = await pool.execute(
-            'SELECT COUNT(*) as total FROM presentations WHERE user_id = ?',
-            [userId]
-        );
-        const total = countResult[0].total;
-
-        res.json({
-            success: true,
-            data: presentations,
-            pagination: {
-                current_page: parseInt(page),
-                total_pages: Math.ceil(total / limit),
-                total_items: total,
-                items_per_page: parseInt(limit)
-            }
-        });
-
-    } catch (error) {
-        console.error('Erreur lors de la récupération des présentations utilisateur:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Erreur serveur'
-        });
-    }
-};
-
 module.exports = {
     getAllPresentations,
     getPresentationById,
     createPresentation,
     updatePresentation,
-    deletePresentation,
-    getUserPresentations
+    deletePresentation
 }; 

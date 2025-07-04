@@ -16,6 +16,9 @@ const presentationRoutes = require('./routes/presentations');
 const studentProfileRoutes = require('./routes/student-profiles');
 const settingsRoutes = require('./routes/settings');
 const passwordResetRoutes = require('./routes/password-reset');
+const userNotificationSettingsRoutes = require('./routes/user-notification-settings');
+const userPrivacySettingsRoutes = require('./routes/user-privacy-settings');
+const contactRoutes = require('./routes/contacts');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -67,7 +70,8 @@ app.get('/', (req, res) => {
             presentations: '/api/presentations',
             studentProfiles: '/api/student-profiles',
             settings: '/api/settings',
-            passwordReset: '/api/password-reset'
+            passwordReset: '/api/password-reset',
+            contacts: '/api/contacts'
         }
     });
 });
@@ -82,6 +86,9 @@ app.use('/api/presentations', presentationRoutes);
 app.use('/api/student-profiles', studentProfileRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/password-reset', passwordResetRoutes);
+app.use('/api/user-notification-settings', userNotificationSettingsRoutes);
+app.use('/api/user-privacy-settings', userPrivacySettingsRoutes);
+app.use('/api/contacts', contactRoutes);
 
 // Middleware de gestion d'erreurs
 app.use((err, req, res, next) => {

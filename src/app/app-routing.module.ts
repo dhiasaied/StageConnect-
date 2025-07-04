@@ -13,6 +13,10 @@ import { GuideVisasComponent } from './pages/guide-visas/guide-visas.component';
 import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { ParametresComponent } from './pages/parametres/parametres.component';
 import { StudentProfilesComponent } from './pages/student-profiles/student-profiles.component';
+import { ConnexionComponent } from './pages/connexion/connexion.component';
+import { ForgetPasswordComponent } from './pages/forget-password/forget-password.component';
+import { InscriptionComponent } from './pages/inscription/inscription.component';
+import { ContactComponent } from './pages/contact/contact.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -29,7 +33,11 @@ const routes: Routes = [
   { path: 'notifications', component: NotificationsComponent },
   { path: 'parametres', component: ParametresComponent },
   { path: 'students', component: StudentProfilesComponent },
-  { path: 'profil', component: StudentProfilesComponent }
+  { path: 'profil', component: StudentProfilesComponent },
+  { path: 'connexion', component: ConnexionComponent },
+  { path: 'forget-password', component: ForgetPasswordComponent },
+  { path: 'inscription', component: InscriptionComponent },
+  { path: 'contact', component: ContactComponent },
 ];
 
 @NgModule({

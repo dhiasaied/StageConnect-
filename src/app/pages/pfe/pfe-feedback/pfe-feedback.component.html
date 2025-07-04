@@ -134,11 +134,7 @@
         <div class="feedback-header">
           <div class="author-info">
             <div class="author-avatar">
-              <i class="fas fa-user"></i>
-            </div>
-            <div class="author-details">
-              <h4>{{ feedback.author }}</h4>
-              <span class="author-role">{{ getAuthorRoleText(feedback.authorRole) }}</span>
+              <i class="fas fa-comment-dots"></i>
             </div>
           </div>
           <div class="feedback-meta">
@@ -154,9 +150,6 @@
         </div>
 
         <div class="feedback-content">
-          <div class="category-badge" [style.background-color]="getCategoryColor(feedback.category)">
-            {{ getCategoryText(feedback.category) }}
-          </div>
           <p>{{ feedback.content }}</p>
         </div>
 

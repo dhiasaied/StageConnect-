@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -163,16 +164,37 @@ export interface PfeProjectRequest {
   end_date?: string;
 }
 
+export interface Presentation {
+  id: number;
+  user_id: number;
+  title: string;
+  file_url: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface Notification {
+  id: number;
+  user_id: number;
+  type: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
   private baseUrl = environment.apiUrl || 'http://localhost:3000/api';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {}
 
   private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
+    let token: string | null = null;
+    if (isPlatformBrowser(this.platformId)) {
+      token = localStorage.getItem('token');
+    }
     return new HttpHeaders({
       'Content-Type': 'application/json',
       ...(token && { Authorization: `Bearer ${token}` })
@@ -411,26 +433,67 @@ export class ApiService {
     ).pipe(catchError(this.handleError));
   }
 
+  // Présentations
+  getPresentations(): Observable<ApiResponse<Presentation[]>> {
+    return this.http.get<ApiResponse<Presentation[]>>(
+      `${this.baseUrl}/presentations`,
+      { headers: this.getHeaders() }
+    ).pipe(catchError(this.handleError));
+  }
+
+  getPresentation(id: number): Observable<ApiResponse<Presentation>> {
+    return this.http.get<ApiResponse<Presentation>>(
+      `${this.baseUrl}/presentations/${id}`,
+      { headers: this.getHeaders() }
+    ).pipe(catchError(this.handleError));
+  }
+
   // Méthodes utilitaires
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('token');
+    if (isPlatformBrowser(this.platformId)) {
+      return !!localStorage.getItem('token');
+    }
+    return false;
   }
 
   getToken(): string | null {
-    return localStorage.getItem('token');
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem('token');
+    }
+    return null;
   }
 
   setToken(token: string): void {
-    localStorage.setItem('token', token);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('token', token);
+    }
   }
 
   removeToken(): void {
-    localStorage.removeItem('token');
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('token');
+    }
   }
 
   logout(): void {
     this.removeToken();
     // Rediriger vers la page de connexion ou rafraîchir la page
     window.location.href = '/login';
+  }
+
+  getNotifications(): Observable<ApiResponse<Notification[]>> {
+    return this.http.get<ApiResponse<Notification[]>>(
+      `${this.baseUrl}/notifications`,
+      { headers: this.getHeaders() }
+    ).pipe(catchError(this.handleError));
+  }
+
+  // Contact
+  createContact(contactData: { name: string; email: string; phone: string; subject: string; message: string }): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(
+      `${this.baseUrl}/contacts`,
+      contactData,
+      { headers: this.getHeaders() }
+    ).pipe(catchError(this.handleError));
   }
 } 

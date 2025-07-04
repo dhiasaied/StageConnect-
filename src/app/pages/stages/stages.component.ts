@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { ApiService, Internship } from '../../services/api.service';
 
 interface Stage {
   id: number;
@@ -15,12 +16,14 @@ interface Stage {
   longitude: number;
   description: string;
   applyUrl: string;
+  is_active: boolean;
+  salary_range?: string;
   applied?: boolean;
   appliedDate?: Date;
 }
 
 interface Filter {
-  country: string;
+  location: string;
   domain: string;
   duration: number;
 }
@@ -39,7 +42,7 @@ export class StagesComponent implements OnInit {
   stages: Stage[] = [];
   filteredStages: Stage[] = [];
   filter: Filter = {
-    country: '',
+    location: '',
     domain: '',
     duration: 0
   };
@@ -47,12 +50,18 @@ export class StagesComponent implements OnInit {
   error: string | null = null;
   showSuccessMessage = false;
   successMessage = '';
+  domains: string[] = [];
+  durations: number[] = [];
+  locations: string[] = [
+    'Abou Dabi', 'Abuja', 'Accra', 'Addis-Abeba', 'Amman', 'Amsterdam', 'Andorre-la-Vieille', 'Ankara', 'Antananarivo', 'Asuncion', 'Athènes', 'Bagdad', 'Bakou', 'Bamako', 'Bangui', 'Banjul', 'Bangkok', 'Basse-Terre', 'Basseterre', 'Beijing (Pékin)', 'Belgrade', 'Berlin', 'Berne', 'Brasília', 'Bratislava', 'Brazzaville', 'Bridgetown', 'Bruxelles', 'Bucarest', 'Budapest', 'Buenos Aires', 'Bujumbura', 'Cairo (Le Caire)', 'Canberra', 'Caracas', 'Casablanca', 'Chisinau', 'Colombo', 'Conakry', 'Copenhagen (Copenhague)', 'Dakar', 'Damascus (Damas)', 'Dhaka', 'Doha', 'Dublin', 'Dushanbe', 'Freetown', 'Gaborone', 'Georgetown', 'Guatemala', 'Hanoi', 'Harare', 'Havana', 'Helsinki', 'Honiara', 'Islamabad', 'Jakarta', 'Jerusalem (Jérusalem)', 'Kabul', 'Kampala', 'Kathmandu', 'Khartoum', 'Kiev', 'Kigali', 'Kingstown', 'Kinshasa', 'Kuala Lumpur', 'Kuwait City (Koweït)', 'La Paz', 'Lagos', 'Lahore', 'Lima', 'Lisbon', 'Ljubljana', 'Lomé', 'London (Londres)', 'Luanda', 'Luxembourg', 'Lusaka', 'Madrid', 'Majuro', 'Malabo', 'Male', 'Managua', 'Manila', 'Maputo', 'Maseru', 'Mbabane', 'Mexico City (Mexique)', 'Minsk', 'Mogadishu', 'Monaco', 'Montevideo', 'Moroni', 'Moscow (Moscou)', 'Nairobi', 'Nassau', 
+    "N'Djamena", 'New Delhi', 'Niamey', 'Nicosia (Chypre)', 'Nouakchott', 'Oslo', 'Ottawa', 'Ouagadougou', 'Panama City (Panama)', 'Paramaribo', 'Paris', 'Phnom Penh', 'Port-au-Prince', 'Port Louis', 'Port Moresby', 'Porto-Novo', 'Prague', 'Praia', 'Pretoria', 'Quito', 'Rabat', 'Reykjavik', 'Riga', 'Riyadh', 'Rome', 'Roseau', 'San José', 'San Marino', 'Sana\'a', 'Santiago', 'Santo Domingo', 'São Tomé', 'Sarajevo', 'Seoul (Corée du Sud)', 'Singapore (Singapour)', 'Skopje', 'Sofia', 'Stockholm', 'Sucre', 'Suva', 'Taipei', 'Tallinn', 'Tarawa', 'Tashkent', 'Tbilisi', 'Tehran (Téhéran)', 'Thimphu', 'Tijuana', 'Tirana', 'Tokyo', 'Tripoli', 'Tunis', 'Ulaanbaatar', 'Valletta', 'Vatican City (Vatican)', 'Victoria', 'Vienna (Vienne)', 'Vientiane', 'Vilnius', 'Warsaw (Varsovie)', 'Washington D.C.', 'Wellington', 'Windhoek', 'Yaoundé', 'Yaren', 'Yerevan', 'Zagreb', 'Zanzibar City', 'Zaporozhye', 'Zurich'
+  ];
 
-  constructor(private http: HttpClient) {}
+  constructor(private apiService: ApiService) {}
 
   clearFilters() {
     this.filter = {
-      country: '',
+      location: '',
       domain: '',
       duration: 0
     };
@@ -66,47 +75,37 @@ export class StagesComponent implements OnInit {
   loadStages() {
     this.loading = true;
     this.error = null;
-    
-    // Simulating API call with mock data
-    setTimeout(() => {
-      try {
-        this.stages = [
-          {
-            id: 1,
-            title: 'Stage en Marketing Digital',
-            company: 'Tech Corp',
-            location: 'Paris',
-            country: 'France',
-            domain: 'Marketing',
-            duration: 6,
-            latitude: 48.8566,
-            longitude: 2.3522,
-            description: 'Stage de 6 mois en marketing digital',
-            applyUrl: '#',
+    this.apiService.getInternships().subscribe({
+      next: (response) => {
+        if (response && response.data) {
+          this.stages = response.data.map((i: Internship) => ({
+            id: i.id,
+            title: i.title,
+            company: i.company_name || '',
+            location: i.location,
+            country: '', // Add mapping if available
+            domain: i.industry || '',
+            duration: i.duration ? parseInt(i.duration) : 0,
+            latitude: 0, // Add mapping if available
+            longitude: 0, // Add mapping if available
+            description: i.description,
+            applyUrl: '#', // Add mapping if available
+            is_active: i.is_active,
+            salary_range: i.salary_range,
             applied: false
-          },
-          {
-            id: 2,
-            title: 'Stage en Développement',
-            company: 'Dev Solutions',
-            location: 'Londres',
-            country: 'Royaume-Uni',
-            domain: 'Développement',
-            duration: 3,
-            latitude: 51.5074,
-            longitude: -0.1278,
-            description: 'Stage de 3 mois en développement web',
-            applyUrl: '#',
-            applied: false
-          }
-        ];
-        this.filteredStages = [...this.stages];
+          }));
+          this.filteredStages = [...this.stages];
+          // Extract unique domains and durations
+          this.domains = Array.from(new Set(this.stages.map(s => s.domain).filter(Boolean)));
+          this.durations = Array.from(new Set(this.stages.map(s => s.duration).filter(d => !!d))).sort((a, b) => a - b);
+        }
         this.loading = false;
-      } catch (err) {
+      },
+      error: (err) => {
         this.error = 'Erreur lors du chargement des stages';
         this.loading = false;
       }
-    }, 1000); // Simulating network delay
+    });
   }
 
   applyForStage(stage: Stage) {
@@ -130,10 +129,10 @@ export class StagesComponent implements OnInit {
 
   applyFilters() {
     this.filteredStages = this.stages.filter(stage => {
-      const matchesCountry = !this.filter.country || stage.country.toLowerCase().includes(this.filter.country.toLowerCase());
+      const matchesLocation = !this.filter.location || stage.location.toLowerCase().includes(this.filter.location.toLowerCase());
       const matchesDomain = !this.filter.domain || stage.domain.toLowerCase().includes(this.filter.domain.toLowerCase());
       const matchesDuration = !this.filter.duration || stage.duration === this.filter.duration;
-      return matchesCountry && matchesDomain && matchesDuration;
+      return matchesLocation && matchesDomain && matchesDuration;
     });
   }
 }

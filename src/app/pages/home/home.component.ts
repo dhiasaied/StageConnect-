@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api.service';
 
 interface NewsArticle {
   id: number;
@@ -16,11 +17,11 @@ interface NewsArticle {
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   userName = 'Étudiant'; // This should be dynamic based on user data
-  activeProjects = 300;
-  applications = 500;
-  visas = 2000;
+  activeProjects = 0;
+  applications = 0;
+  visas = 0;
   
   newsArticles: NewsArticle[] = [
     {
@@ -42,6 +43,38 @@ export class HomeComponent {
       image: 'assets/images/news3.jpg'
     }
   ];
+
+  constructor(private apiService: ApiService) {}
+
+  ngOnInit(): void {
+    // Fetch PFE projects count
+    this.apiService.getPfeProjects().subscribe({
+      next: (res) => {
+        this.activeProjects = res.data ? res.data.length : 0;
+      },
+      error: () => {
+        this.activeProjects = 0;
+      }
+    });
+    // Fetch Presentations count
+    this.apiService.getPresentations().subscribe({
+      next: (res) => {
+        this.applications = res.data ? res.data.length : 0;
+      },
+      error: () => {
+        this.applications = 0;
+      }
+    });
+    // Fetch Visas count
+    this.apiService.getVisaGuides().subscribe({
+      next: (res) => {
+        this.visas = res.data ? res.data.length : 0;
+      },
+      error: () => {
+        this.visas = 0;
+      }
+    });
+  }
 
   readMore(articleId: number): void {
     // Navigate to article details

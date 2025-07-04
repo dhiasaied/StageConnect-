@@ -23,9 +23,9 @@ export class GuideVisasComponent implements OnInit {
 
   onSearchChange(query: string) {
     if (query && query.trim()) {
-      this.visaService.searchCountries(query).subscribe(countries => {
-        this.countries = countries;
-      });
+      this.countries = this.countries.filter(visa =>
+        visa.country.toLowerCase().includes(query.toLowerCase())
+      );
     } else {
       this.visaService.getCountries().subscribe(countries => {
         this.countries = countries;

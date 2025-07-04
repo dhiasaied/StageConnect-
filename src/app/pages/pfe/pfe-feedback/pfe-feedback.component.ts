@@ -250,4 +250,11 @@ export class PfeFeedbackComponent implements OnInit {
   getPendingCount(): number {
     return this.feedbacks.filter(f => f.status === 'pending').length;
   }
+
+  // Add this getter for unique categories
+  get uniqueCategories(): string[] {
+    return this.feedbacks
+      .map(f => f.category)
+      .filter((cat, i, arr) => arr.indexOf(cat) === i);
+  }
 } 

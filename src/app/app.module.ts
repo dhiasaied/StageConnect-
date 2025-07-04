@@ -1,5 +1,6 @@
 import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 
 import { CommonModule } from '@angular/common';
 import { AppRoutingModule } from './app-routing.module';
@@ -20,14 +21,14 @@ import { PresentationComponent } from './pages/presentation/presentation.compone
 import { StagesComponent } from './pages/stages/stages.component';
 import { NotificationsComponent } from './pages/notifications/notifications.component';
 import { ParametresComponent } from './pages/parametres/parametres.component';
+import { ContactComponent } from './pages/contact/contact.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-    ConnexionComponent,
-    InscriptionComponent,
     ForgetPasswordComponent,
-    NotificationsComponent
+    NotificationsComponent,
+    ContactComponent
   ],
   imports: [
     BrowserModule,
@@ -44,10 +45,15 @@ import { ParametresComponent } from './pages/parametres/parametres.component';
     PfeFeedbackComponent,
     PresentationComponent,
     StagesComponent,
-    ParametresComponent
+    ParametresComponent,
+    ConnexionComponent,
+    InscriptionComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [provideClientHydration()],
+  providers: [
+    provideClientHydration(),
+    provideHttpClient(withFetch()),
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

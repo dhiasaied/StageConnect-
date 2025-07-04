@@ -4,50 +4,29 @@ const { validationResult } = require('express-validator');
 // Récupérer tous les projets PFE
 const getAllPfeProjects = async (req, res) => {
     try {
-        const { page = 1, limit = 10, status, student_id } = req.query;
+        const { page = 1, limit = 10, status } = req.query;
         const offset = (page - 1) * limit;
 
-        let query = `
-            SELECT p.*, u.first_name, u.last_name, u.email
-            FROM pfe_projects p
-            JOIN users u ON p.student_id = u.id
-            WHERE 1=1
-        `;
+        let query = 'SELECT * FROM pfe_projects WHERE 1=1';
         let params = [];
 
-        // Filtres
         if (status) {
-            query += ' AND p.status = ?';
+            query += ' AND status = ?';
             params.push(status);
         }
-        if (student_id) {
-            query += ' AND p.student_id = ?';
-            params.push(student_id);
-        }
 
-        query += ' ORDER BY p.created_at DESC LIMIT ? OFFSET ?';
+        query += ' ORDER BY id DESC LIMIT ? OFFSET ?';
         params.push(parseInt(limit), offset);
 
         const [projects] = await pool.execute(query, params);
 
         // Compter le total
-        let countQuery = `
-            SELECT COUNT(*) as total
-            FROM pfe_projects p
-            JOIN users u ON p.student_id = u.id
-            WHERE 1=1
-        `;
+        let countQuery = 'SELECT COUNT(*) as total FROM pfe_projects WHERE 1=1';
         let countParams = [];
-
         if (status) {
-            countQuery += ' AND p.status = ?';
+            countQuery += ' AND status = ?';
             countParams.push(status);
         }
-        if (student_id) {
-            countQuery += ' AND p.student_id = ?';
-            countParams.push(student_id);
-        }
-
         const [countResult] = await pool.execute(countQuery, countParams);
         const total = countResult[0].total;
 
@@ -61,7 +40,6 @@ const getAllPfeProjects = async (req, res) => {
                 items_per_page: parseInt(limit)
             }
         });
-
     } catch (error) {
         console.error('Erreur lors de la récupération des projets PFE:', error);
         res.status(500).json({
@@ -75,27 +53,20 @@ const getAllPfeProjects = async (req, res) => {
 const getPfeProjectById = async (req, res) => {
     try {
         const { id } = req.params;
-
         const [projects] = await pool.execute(
-            `SELECT p.*, u.first_name, u.last_name, u.email, u.profile_picture
-             FROM pfe_projects p
-             JOIN users u ON p.student_id = u.id
-             WHERE p.id = ?`,
+            'SELECT * FROM pfe_projects WHERE id = ?',
             [id]
         );
-
         if (projects.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: 'Projet PFE non trouvé'
             });
         }
-
         res.json({
             success: true,
             data: projects[0]
         });
-
     } catch (error) {
         console.error('Erreur lors de la récupération du projet PFE:', error);
         res.status(500).json({
@@ -116,34 +87,21 @@ const createPfeProject = async (req, res) => {
                 errors: errors.array()
             });
         }
-
-        const userId = req.user.id;
-        const { title, description, supervisor, company_partner, start_date, end_date } = req.body;
-
-        // Vérifier que l'utilisateur est un étudiant
-        if (req.user.role !== 'student') {
-            return res.status(403).json({
-                success: false,
-                message: 'Seuls les étudiants peuvent créer des projets PFE'
-            });
-        }
-
+        const { title, status, grade } = req.body;
         const [result] = await pool.execute(
-            `INSERT INTO pfe_projects (student_id, title, description, supervisor, company_partner, start_date, end_date)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [userId, title, description, supervisor, company_partner, start_date, end_date]
+            'INSERT INTO pfe_projects (title, status, grade) VALUES (?, ?, ?)',
+            [title, status, grade]
         );
-
         res.status(201).json({
             success: true,
             message: 'Projet PFE créé avec succès',
             data: {
                 id: result.insertId,
                 title,
-                student_id: userId
+                status,
+                grade
             }
         });
-
     } catch (error) {
         console.error('Erreur lors de la création du projet PFE:', error);
         res.status(500).json({
@@ -157,36 +115,26 @@ const createPfeProject = async (req, res) => {
 const updatePfeProject = async (req, res) => {
     try {
         const { id } = req.params;
-        const userId = req.user.id;
-        const { title, description, supervisor, company_partner, start_date, end_date, status, grade, report_url, presentation_url } = req.body;
-
-        // Vérifier que l'utilisateur est propriétaire du projet ou admin
+        const { title, status, grade } = req.body;
+        // Vérifier que le projet existe
         const [projects] = await pool.execute(
-            'SELECT id FROM pfe_projects WHERE id = ? AND (student_id = ? OR ? = "admin")',
-            [id, userId, req.user.role]
+            'SELECT id FROM pfe_projects WHERE id = ?',
+            [id]
         );
-
         if (projects.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Projet PFE non trouvé ou accès non autorisé'
+                message: 'Projet PFE non trouvé'
             });
         }
-
         await pool.execute(
-            `UPDATE pfe_projects 
-             SET title = ?, description = ?, supervisor = ?, company_partner = ?, 
-                 start_date = ?, end_date = ?, status = ?, grade = ?, 
-                 report_url = ?, presentation_url = ?
-             WHERE id = ?`,
-            [title, description, supervisor, company_partner, start_date, end_date, status, grade, report_url, presentation_url, id]
+            'UPDATE pfe_projects SET title = ?, status = ?, grade = ? WHERE id = ?',
+            [title, status, grade, id]
         );
-
         res.json({
             success: true,
             message: 'Projet PFE mis à jour avec succès'
         });
-
     } catch (error) {
         console.error('Erreur lors de la mise à jour du projet PFE:', error);
         res.status(500).json({
@@ -200,28 +148,25 @@ const updatePfeProject = async (req, res) => {
 const deletePfeProject = async (req, res) => {
     try {
         const { id } = req.params;
-        const userId = req.user.id;
-
-        // Vérifier que l'utilisateur est propriétaire du projet ou admin
+        // Vérifier que le projet existe
         const [projects] = await pool.execute(
-            'SELECT id FROM pfe_projects WHERE id = ? AND (student_id = ? OR ? = "admin")',
-            [id, userId, req.user.role]
+            'SELECT id FROM pfe_projects WHERE id = ?',
+            [id]
         );
-
         if (projects.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: 'Projet PFE non trouvé ou accès non autorisé'
+                message: 'Projet PFE non trouvé'
             });
         }
-
-        await pool.execute('DELETE FROM pfe_projects WHERE id = ?', [id]);
-
+        await pool.execute(
+            'DELETE FROM pfe_projects WHERE id = ?',
+            [id]
+        );
         res.json({
             success: true,
             message: 'Projet PFE supprimé avec succès'
         });
-
     } catch (error) {
         console.error('Erreur lors de la suppression du projet PFE:', error);
         res.status(500).json({
@@ -231,23 +176,20 @@ const deletePfeProject = async (req, res) => {
     }
 };
 
-// Récupérer les projets PFE d'un étudiant
+// Récupérer les projets PFE de l'utilisateur connecté
 const getMyPfeProjects = async (req, res) => {
     try {
         const userId = req.user.id;
-
         const [projects] = await pool.execute(
-            'SELECT * FROM pfe_projects WHERE student_id = ? ORDER BY created_at DESC',
+            'SELECT * FROM pfe_projects WHERE student_id = ?',
             [userId]
         );
-
         res.json({
             success: true,
             data: projects
         });
-
     } catch (error) {
-        console.error('Erreur lors de la récupération des projets PFE:', error);
+        console.error('Erreur lors de la récupération des projets PFE de l\'utilisateur:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'
@@ -255,44 +197,32 @@ const getMyPfeProjects = async (req, res) => {
     }
 };
 
-// Mettre à jour le statut d'un projet PFE (admin uniquement)
+// Mettre à jour le statut et la note d'un projet PFE (admin)
 const updatePfeStatus = async (req, res) => {
     try {
         const { id } = req.params;
         const { status, grade } = req.body;
-
-        // Vérifier que l'utilisateur est admin
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({
-                success: false,
-                message: 'Accès non autorisé'
-            });
-        }
-
+        // Vérifier que le projet existe
         const [projects] = await pool.execute(
             'SELECT id FROM pfe_projects WHERE id = ?',
             [id]
         );
-
         if (projects.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: 'Projet PFE non trouvé'
             });
         }
-
         await pool.execute(
             'UPDATE pfe_projects SET status = ?, grade = ? WHERE id = ?',
             [status, grade, id]
         );
-
         res.json({
             success: true,
-            message: 'Statut du projet PFE mis à jour avec succès'
+            message: 'Statut et note du projet PFE mis à jour avec succès'
         });
-
     } catch (error) {
-        console.error('Erreur lors de la mise à jour du statut:', error);
+        console.error('Erreur lors de la mise à jour du statut du projet PFE:', error);
         res.status(500).json({
             success: false,
             message: 'Erreur serveur'

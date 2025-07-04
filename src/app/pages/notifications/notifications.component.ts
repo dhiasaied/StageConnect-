@@ -1,28 +1,28 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ApiService, Notification } from '../../services/api.service';
 
 @Component({
   selector: 'app-notifications',
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.scss']
 })
-export class NotificationsComponent {
-  notifications = [
-    {
-      title: 'Welcome!',
-      message: 'Thank you for joining our platform. Stay tuned for updates.',
-      date: '2024-06-10 09:00'
-    },
-    {
-      title: 'Profile Updated',
-      message: 'Your profile information was successfully updated.',
-      date: '2024-06-09 16:30'
-    },
-    {
-      title: 'New Message',
-      message: 'You have received a new message from the admin.',
-      date: '2024-06-08 14:15'
-    }
-  ];
+export class NotificationsComponent implements OnInit {
+  notifications: Notification[] = [];
+
+  constructor(private apiService: ApiService) {}
+
+  ngOnInit(): void {
+    this.apiService.getNotifications().subscribe({
+      next: (response) => {
+        if (response && response.data) {
+          this.notifications = response.data;
+        }
+      },
+      error: (err) => {
+        console.error('Erreur lors du chargement des notifications:', err);
+      }
+    });
+  }
 
   // Add your notifications logic here
 

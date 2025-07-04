@@ -8,9 +8,8 @@ const getAllInternships = async (req, res) => {
         const offset = (page - 1) * limit;
 
         let query = `
-            SELECT i.*, c.company_name, c.industry, c.logo_url, c.company_size
+            SELECT *
             FROM internships i
-            JOIN companies c ON i.company_id = c.id
             WHERE i.is_active = true
         `;
         let params = [];
@@ -29,7 +28,7 @@ const getAllInternships = async (req, res) => {
             params.push(company_id);
         }
 
-        query += ' ORDER BY i.created_at DESC LIMIT ? OFFSET ?';
+        query += ' ORDER BY i.id DESC LIMIT ? OFFSET ?';
         params.push(parseInt(limit), offset);
 
         const [internships] = await pool.execute(query, params);
@@ -38,7 +37,6 @@ const getAllInternships = async (req, res) => {
         let countQuery = `
             SELECT COUNT(*) as total
             FROM internships i
-            JOIN companies c ON i.company_id = c.id
             WHERE i.is_active = true
         `;
         let countParams = [];

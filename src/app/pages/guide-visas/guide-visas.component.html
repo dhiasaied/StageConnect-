@@ -29,10 +29,14 @@
         <i class="fas fa-globe-oceania" *ngIf="country.continent === 'Océanie'" title="Océanie"></i>
       </div>
       <div class="country-info">
-        <h3>{{ country.country }}</h3>
+        <h3>
+          <i class="fas fa-globe" title="Monde" style="margin-right: 0.4em;"></i>
+          <i class="fas fa-plane-departure" title="Travel" style="margin-right: 0.4em;"></i>
+          {{ country.country }}
+        </h3>
         <p class="summary">{{ country.summary }}</p>
       </div>
-      <button class="details-btn">
+      <button class="details-btn" aria-label="Voir détails">
         <i class="fas fa-info-circle"></i> Voir détails
       </button>
     </div>
@@ -43,14 +47,11 @@
     <div class="modal-content">
       <button class="close-button" (click)="closeDetails()">&times;</button>
       <div class="country-header">
-        <div class="country-icon">
-          <i class="fas fa-globe-europe" *ngIf="selectedCountry.continent === 'Europe'" title="Europe"></i>
-          <i class="fas fa-globe-americas" *ngIf="selectedCountry.continent === 'Amériques'" title="Amériques"></i>
-          <i class="fas fa-globe-asia" *ngIf="selectedCountry.continent === 'Asie'" title="Asie"></i>
-          <i class="fas fa-globe-africa" *ngIf="selectedCountry.continent === 'Afrique'" title="Afrique"></i>
-          <i class="fas fa-globe-oceania" *ngIf="selectedCountry.continent === 'Océanie'" title="Océanie"></i>
-        </div>
-        <h2>{{ selectedCountry.country }}</h2>
+        <div class="country-icon">        
+        <h2>
+          <i class="fas fa-trophy" style="margin-right: 0.5em;"></i>
+          {{ selectedCountry.country }}
+        </h2>
       </div>
 
       <div class="visa-details">

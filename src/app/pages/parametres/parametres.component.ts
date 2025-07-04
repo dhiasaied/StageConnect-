@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { isPlatformBrowser } from '@angular/common';
 
 interface UserSettings {
   // Profile Settings
@@ -90,7 +91,7 @@ export class ParametresComponent implements OnInit {
     'YYYY-MM-DD'
   ];
 
-  constructor() {
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
     this.settings = this.getDefaultSettings();
   }
 
@@ -144,7 +145,10 @@ export class ParametresComponent implements OnInit {
 
   loadSettings() {
     // Load settings from localStorage or API
-    const savedSettings = localStorage.getItem('userSettings');
+    let savedSettings: string | null = null;
+    if (isPlatformBrowser(this.platformId)) {
+      savedSettings = localStorage.getItem('userSettings');
+    }
     if (savedSettings) {
       this.settings = { ...this.getDefaultSettings(), ...JSON.parse(savedSettings) };
     }
@@ -155,7 +159,9 @@ export class ParametresComponent implements OnInit {
     
     // Simulate API call
     setTimeout(() => {
-      localStorage.setItem('userSettings', JSON.stringify(this.settings));
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.setItem('userSettings', JSON.stringify(this.settings));
+      }
       this.isSaving = false;
       this.showSuccessMessage = true;
       this.successMessage = 'Paramètres sauvegardés avec succès !';
@@ -170,7 +176,9 @@ export class ParametresComponent implements OnInit {
   resetSettings() {
     if (confirm('Êtes-vous sûr de vouloir réinitialiser tous les paramètres ?')) {
       this.settings = this.getDefaultSettings();
-      localStorage.removeItem('userSettings');
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.removeItem('userSettings');
+      }
       this.showSuccessMessage = true;
       this.successMessage = 'Paramètres réinitialisés !';
       

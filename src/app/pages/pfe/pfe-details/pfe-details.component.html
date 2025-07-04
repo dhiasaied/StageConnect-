@@ -4,14 +4,6 @@
     <button class="btn btn-outline-secondary" (click)="goBack()">
       <i class="fas fa-arrow-left"></i> Retour
     </button>
-    <div class="header-actions">
-      <button class="btn btn-primary" (click)="editProject()">
-        <i class="fas fa-edit"></i> Modifier
-      </button>
-      <button class="btn btn-danger" (click)="deleteProject()">
-        <i class="fas fa-trash"></i> Supprimer
-      </button>
-    </div>
   </div>
 
   <!-- Project Title -->
@@ -24,11 +16,6 @@
 
   <!-- Project Information -->
   <div class="project-info-grid">
-    <div class="info-card">
-      <h3><i class="fas fa-user-tie"></i> Superviseur</h3>
-      <p>{{ project.supervisor }}</p>
-    </div>
-
     <div class="info-card">
       <h3><i class="fas fa-calendar-alt"></i> Période</h3>
       <p>{{ project.startDate | date:'dd/MM/yyyy' }} - {{ project.endDate | date:'dd/MM/yyyy' }}</p>

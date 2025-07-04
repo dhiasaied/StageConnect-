@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 
@@ -10,22 +10,8 @@ import { RouterModule, Router } from '@angular/router';
   styleUrls: ['./navbar.component.scss']
 })
 export class NavbarComponent {
-  isExpanded = false;
-
-  constructor(private router: Router) {}
-
-  toggleMenu(): void {
-    this.isExpanded = !this.isExpanded;
-  }
-
-  goToSettings(): void {
-    this.router.navigate(['/parametres']);
-    this.isExpanded = false;
-  }
-
-  logout(): void {
-    // TODO: Ajouter la logique de déconnexion (vider le token, rediriger, etc.)
-    this.isExpanded = false;
-    alert('Déconnexion !');
-  }
+  constructor(private router: Router, private eRef: ElementRef) {}
 }
+
+// If you need to add logic for profile or connect actions, add here.
+// FontAwesome icons are used in the template. Ensure FontAwesome is loaded globally in your project.

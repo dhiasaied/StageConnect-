@@ -289,17 +289,10 @@ const exportUserData = async (req, res) => {
             [userId]
         );
 
-        // Récupérer les présentations
-        const [presentations] = await pool.execute(
-            'SELECT * FROM presentations WHERE user_id = ?',
-            [userId]
-        );
-
         const exportData = {
             user: userData[0] || {},
             applications: applications,
             pfe_projects: pfeProjects,
-            presentations: presentations,
             export_date: new Date().toISOString()
         };
 

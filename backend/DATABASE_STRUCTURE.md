@@ -175,7 +175,6 @@ Gère les présentations partagées par les utilisateurs.
 ```sql
 CREATE TABLE presentations (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    user_id INT NOT NULL,
     title VARCHAR(255) NOT NULL,
     description TEXT,
     category VARCHAR(100),
@@ -183,34 +182,37 @@ CREATE TABLE presentations (
     thumbnail_url VARCHAR(255),
     is_public BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-```
-
-### 9. Table `visa_guides` (Guides de Visas)
-Contient les guides de visas par pays (pas de relation user_id car contenu statique).
-
-```sql
-CREATE TABLE visa_guides (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    country VARCHAR(100) NOT NULL,
-    flag_url VARCHAR(255),
-    continent VARCHAR(50),
-    summary TEXT,
-    passport_requirement TEXT,
-    visa_type VARCHAR(100),
-    duration VARCHAR(100),
-    entry_requirements TEXT,
-    documents_required TEXT,
-    additional_info TEXT,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 ```
 
-### 10. Tables de Paramètres
+### 9. Table `contacts` (Contacts)
+Gère les messages de contact envoyés via le formulaire de contact de la plateforme.
+
+```sql
+CREATE TABLE contacts (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    subject VARCHAR(255),
+    message TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 10. Table `visas` (Visas)
+Contient les visas par pays (pas de relation user_id car contenu statique).
+
+```sql
+CREATE TABLE visas (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    country VARCHAR(100),
+    status VARCHAR(50),
+    application_date DATE
+);
+```
+
+### 11. Tables de Paramètres
 
 #### `user_notification_settings`
 Gère les préférences de notification des utilisateurs.
@@ -249,7 +251,7 @@ CREATE TABLE user_privacy_settings (
 );
 ```
 
-### 11. Tables Utilitaires
+### 12. Tables Utilitaires
 
 #### `favorites` (Favoris)
 Permet aux utilisateurs de marquer des éléments comme favoris.

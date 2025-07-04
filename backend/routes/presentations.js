@@ -6,8 +6,7 @@ const {
     getPresentationById,
     createPresentation,
     updatePresentation,
-    deletePresentation,
-    getUserPresentations
+    deletePresentation
 } = require('../controllers/presentationController');
 
 const router = express.Router();
@@ -46,10 +45,9 @@ const presentationValidation = [
 router.get('/', getAllPresentations);
 router.get('/:id', getPresentationById);
 
-// Routes protégées
-router.get('/user/my', auth, getUserPresentations);
-router.post('/', auth, presentationValidation, createPresentation);
-router.put('/:id', auth, presentationValidation, updatePresentation);
-router.delete('/:id', auth, deletePresentation);
+// Routes pour gestion des présentations (plus de dépendance à l'utilisateur)
+router.post('/', presentationValidation, createPresentation);
+router.put('/:id', presentationValidation, updatePresentation);
+router.delete('/:id', deletePresentation);
 
 module.exports = router; 
